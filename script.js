@@ -35,58 +35,69 @@ function hideSection(section) {
 // FLOWER CURTAIN TRANSITION (JATUH & BERPUTAR KELUAR)
 // ============================================================
 const FLOWER_TRANSITION_CONFIG = {
-  flowerCount: 75, // 75 bunga untuk tirai SANGAT padat (memenuhi layar) 🌻
-  flowerSrc: 'bunga.png', // File PNG bunga utama
-  fallDurationMs: 1800, // Fase jatuh: 1.8 detik
-  holdDurationMs: 250,  // Hold: 250ms (pause sebelum scatter)
-  scatterDurationMs: 100, // Fase terbang keluar: 1.9 detik (diperlambat, lebih anggun & romantis)
-  scatterStaggerMaxMs: 550 // Delay tambahan MAKSIMUM untuk bunga terjauh dari pusat (radial ripple 'membuka dari tengah')
+fallDurationMs: 1100,
+holdDurationMs: 150,
+scatterDurationMs: 900,
+scatterStaggerMaxMs: 150 // Rentang jeda antar bunga saat terbang
 };
- 
-// Fallback visual SVG bunga pastel
-const RAW_FLOWER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FFF0ED"/><stop offset="55%" stop-color="#D6A6A0"/><stop offset="100%" stop-color="#C9A66B"/></radialGradient><radialGradient id="c" cx="40%" cy="40%" r="50%"><stop offset="0%" stop-color="#FFF5D6"/><stop offset="100%" stop-color="#C9A66B"/></radialGradient></defs><g fill="url(#g)"><path d="M50 12 C58 2, 76 8, 75 24 C74 38, 58 45, 50 50 C42 45, 26 38, 25 24 C24 8, 42 2, 50 12 Z"/><path d="M50 88 C58 98, 76 92, 75 76 C74 62, 58 55, 50 50 C42 55, 26 62, 25 76 C24 92, 42 98, 50 88 Z"/><path d="M12 50 C2 42, 8 24, 24 25 C38 26, 45 42, 50 50 C45 58, 38 74, 24 75 C8 76, 2 58, 12 50 Z"/><path d="M88 50 C98 42, 92 24, 76 25 C62 26, 55 42, 50 50 C55 58, 62 74, 76 75 C92 76, 98 58, 88 50 Z"/><path d="M23 23 C16 14, 30 4, 40 16 C48 27, 48 42, 50 50 C42 48, 27 48, 16 40 C4 30, 14 16, 23 23 Z"/><path d="M77 23 C86 14, 96 28, 84 38 C73 46, 58 48, 50 50 C52 42, 54 27, 62 16 C70 4, 84 14, 77 23 Z"/><path d="M23 77 C14 86, 4 72, 16 62 C27 54, 42 52, 50 50 C48 58, 48 73, 40 84 C30 96, 16 86, 23 77 Z"/><path d="M77 77 C86 86, 72 96, 62 84 C54 73, 52 58, 50 50 C58 52, 73 52, 84 60 C96 70, 86 84, 77 77 Z"/></g><circle cx="50" cy="50" r="13" fill="url(#c)" stroke="#D6A6A0" stroke-width="1.5"/></svg>`;
-const DEFAULT_FLOWER_SVG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(RAW_FLOWER_SVG);
- 
-// Preload asset bunga ke memory browser
-const _flowerImgPreload = new Image();
-_flowerImgPreload.src = FLOWER_TRANSITION_CONFIG.flowerSrc;
- 
-let isFlowerTransitioning = false;
 
-// ------------------------------------------------------------
-// ANTRIAN TRANSISI (fix bug utama: stuck di section-blown)
-// ------------------------------------------------------------
-// Sebelumnya, flowerTransition() punya guard:
-//   if (isFlowerTransitioning) return;
-// Guard ini langsung `return` TANPA pernah memanggil callback-nya kalau ada
-// pemanggilan kedua yang datang saat siklus bunga sebelumnya masih berjalan.
-// Itu persis yang terjadi di holdSuccess(): transisi cake->blown (dipicu di
-// t+500ms) butuh ±5.6 detik total (fase jatuh + hold + scatter + cleanup),
-// sedangkan transisi blown->wish dijadwalkan menyusul di t+3200ms — masih di
-// tengah siklus pertama. Panggilan kedua pun didiamkan begitu saja, sehingga
-// hideSection(blownSection)/showSection(wishSection) TIDAK PERNAH dieksekusi
-// dan halaman terlihat "stuck" di section-blown. Bukan soal argumen (500, 600)
-// yang tidak dipakai — argumen ekstra ke fungsi JS memang diabaikan begitu
-// saja dan tidak menyebabkan error atau hang.
-// Perbaikan: panggilan yang datang saat sibuk di-queue, lalu otomatis
-// dijalankan begitu siklus yang sedang berjalan benar-benar selesai
-// (termasuk fase scatter-nya, bukan cuma sampai callback-nya dipanggil) —
-// supaya urutan section-swap tetap terjamin benar dan tidak ada dua tirai
-// bunga yang saling tumpang tindih di DOM.
+
+const FLOWER_TYPES = [
+  { name: "peony", src: "assets/flowers/peony.png", weight: 30, minSize: 90, maxSize: 140 },
+  { name: "sakura", src: "assets/flowers/sakura.png", weight: 20, minSize: 70, maxSize: 110 },
+  { name: "daisy", src: "assets/flowers/daisy.png", weight: 20, minSize: 60, maxSize: 100 }
+];
+
+// Fallback visual SVG bunga pastel
+const RAW_FLOWER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FFF0ED"/><stop offset="55%" stop-color="#D6A6A0"/><stop offset="100%" stop-color="#C9A66B"/></radialGradient></defs><g fill="url(#g)"><path d="M50 12 C58 2, 76 8, 75 24 C74 38, 58 45, 50 50 C42 45, 26 38, 25 24 C24 8, 42 2, 50 12 Z"/><path d="M50 88 C58 98, 76 92, 75 76 C74 62, 58 55, 50 50 C42 55, 26 62, 25 76 C24 92, 42 98, 50 88 Z"/><path d="M12 50 C2 42, 8 24, 24 25 C38 26, 45 42, 50 50 C45 58, 38 74, 24 75 C8 76, 2 58, 12 50 Z"/><path d="M88 50 C98 42, 92 24, 76 25 C62 26, 55 42, 50 50 C55 58, 62 74, 76 75 C92 76, 98 58, 88 50 Z"/></g><circle cx="50" cy="50" r="13" fill="#C9A66B" stroke="#D6A6A0" stroke-width="1.5"/></svg>`;
+const DEFAULT_FLOWER_SVG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(RAW_FLOWER_SVG);
+
+function preloadFlowerAssets() {
+  FLOWER_TYPES.forEach(flower => {
+    const img = new Image();
+    img.src = flower.src;
+  });
+}
+// Eksekusi preload saat browser idle (menghindari lag awal)
+if ('requestIdleCallback' in window) {
+  requestIdleCallback(preloadFlowerAssets);
+} else {
+  setTimeout(preloadFlowerAssets, 1000);
+}
+
+// Fungsi Weighted Random Selection O(n)
+function getWeightedRandomFlower() {
+  const totalWeight = FLOWER_TYPES.reduce((sum, item) => sum + item.weight, 0);
+  let random = Math.random() * totalWeight;
+  
+  for (const flower of FLOWER_TYPES) {
+    if (random < flower.weight) return flower;
+    random -= flower.weight;
+  }
+  return FLOWER_TYPES[0]; // Fallback aman
+}
+
+
+function getCinematicFlowerSize() {
+ const vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+  const baseScale = vw > 768 ? 1.3 : 1.1; // Skala lebih besar di desktop
+
+  const rand = Math.random();
+  // 45% Sangat Besar (Menutup area luas)
+  if (rand < 0.45) return (280 + Math.random() * 120) * baseScale; 
+  // 35% Besar (Tumpukan menengah)
+  if (rand < 0.80) return (180 + Math.random() * 100) * baseScale; 
+  // 20% Sedang (Penutup celah kecil, tidak ada yang terlalu kecil)
+  return (130 + Math.random() * 50) * baseScale;                // 100px - 140px
+}
+
+// ============================================================
+// ANTRIAN TRANSISI & LOGIKA ANIMASI
+// ============================================================
+let isFlowerTransitioning = false;
 let flowerTransitionQueue = [];
 let flowerCycleTimers = [];
 
-/**
- * FLOWER CURTAIN TRANSITION (GPU Accelerated):
- * 
- * Fase 1 (JATUH): Bunga jatuh dari luar batas atas (Y < 0) ke posisi grid
- *                 (berbasis rasio layar) untuk menutupi layar secara padat
- * Fase 2 (SCATTER): Bunga terbang menjauh dari TITIK TENGAH layar (radial
- *                   center-out), rotasi berlawanan arah jarum jam, dengan
- *                   stagger berbasis jarak — efek "membuka dari tengah"
- * Fase 3 (CLEANUP): Bersihkan DOM & reset overlay, lalu jalankan transisi
- *                   berikutnya di antrian (jika ada)
- */
 function flowerTransition(callback) {
   if (isFlowerTransitioning) {
     flowerTransitionQueue.push(callback);
@@ -97,9 +108,6 @@ function flowerTransition(callback) {
 
 function runFlowerCycle(callback) {
   isFlowerTransitioning = true;
-  // Bersihkan timer sisa dari siklus sebelumnya (safety net, seharusnya sudah
-  // habis sendiri di titik ini karena kita hanya start siklus baru setelah
-  // yang lama selesai — tapi tetap dijaga agar tidak ada timer nyasar).
   flowerCycleTimers.forEach(id => clearTimeout(id));
   flowerCycleTimers = [];
 
@@ -107,165 +115,153 @@ function runFlowerCycle(callback) {
   const stage = document.getElementById('flower-transition-stage');
 
   if (!overlay || !stage) {
-    console.error("CRITICAL ERROR: Elemen id='flower-transition-overlay' atau id='flower-transition-stage' TIDAK DITEMUKAN di HTML!");
-    try {
-      if (callback) callback();
-    } catch (error) {
-      console.error("FATAL ERROR pada eksekusi navigasi section (callback):", error);
-    }
+    if (callback) callback();
     isFlowerTransitioning = false;
     advanceFlowerQueue();
     return;
   }
 
   stage.innerHTML = '';
+  // Pastikan class sisa scatter dihapus sebelum mulai
+  overlay.classList.remove('is-scattering-now');
   overlay.classList.add('active');
 
-  const count = FLOWER_TRANSITION_CONFIG.flowerCount;
   const vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
   const vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
   const centerX = vw / 2;
   const centerY = vh / 2;
   const maxRadius = Math.sqrt(centerX * centerX + centerY * centerY) || 1;
+
+  // KALKULASI GRID DINAMIS (Memastikan Coverage 100%)
+  // Target: ~24 bunga di mobile, ~45 di desktop
+  const targetCount = vw > 768 ? 45 : 24;
+  const aspect = vw / vh;
+  
+  // Hitung jumlah baris dan kolom mendekati target
+  let rows = Math.round(Math.sqrt(targetCount / aspect));
+  let cols = Math.round(targetCount / rows);
+
+  // Tambah ekstra grid di luar layar (-1 dan +1) agar pinggiran tidak bocor
+  rows += 1;
+  cols += 1;
+
+  const cellW = vw / (cols - 1);
+  const cellH = vh / (rows - 1);
+
   const flowers = [];
+  const fragment = document.createDocumentFragment();
 
-  // ========== GRID BERBASIS ASPECT RATIO LAYAR ==========
-  // Grid 12-kolom tetap (versi lama) menyisakan baris terakhir nyaris kosong
-  // saat count tidak habis dibagi 12 (75/12 = 6.25 → baris ke-7 cuma terisi
-  // 3 dari 12 sel = ada strip kosong lebar di bagian bawah layar). Di sini
-  // kolom & baris dihitung mengikuti rasio vw/vh, lalu sel yang "kebagian"
-  // bunga diacak urutannya (Fisher–Yates) supaya sel yang TIDAK kebagian
-  // bunga (saat totalCells > count) tersebar merata ke seluruh grid, bukan
-  // menumpuk selalu di baris/kolom terakhir.
-  const aspect = vw / (vh || 1);
-  const cols = Math.max(4, Math.round(Math.sqrt(count * aspect)));
-  const rows = Math.max(1, Math.ceil(count / cols));
-  const totalCells = cols * rows;
-  const cellOrder = Array.from({ length: totalCells }, (_, idx) => idx);
-  for (let i = cellOrder.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [cellOrder[i], cellOrder[j]] = [cellOrder[j], cellOrder[i]];
-  }
-  const cellWidth = vw / cols;
-  const cellHeight = vh / rows;
+  // Generate bunga berdasarkan Grid Area
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const flowerData = getWeightedRandomFlower();
+      const img = document.createElement('img');
+      img.className = 'flower-curtain';
+      img.alt = flowerData.name;
 
-  for (let i = 0; i < count; i++) {
-    const img = document.createElement('img');
-    img.className = 'flower-curtain';
-    img.alt = 'flower';
+      const size = getCinematicFlowerSize();
+      const halfSize = size / 2;
+      const finalRotation = (Math.random() - 0.5) * 60; 
+      
+      // 1. POSISI END: Titik dasar grid + Random Offset
+      // Offset besar (hingga 1.5x ukuran grid) menipu mata agar tidak terlihat seperti catur
+      const baseX = (c * cellW) - (cellW / 2);
+      const baseY = (r * cellH) - (cellH / 2);
+      
+      const endX = baseX + ((Math.random() - 0.5) * (cellW * 1.5));
+      const endY = baseY + ((Math.random() - 0.5) * (cellH * 1.5));
 
-    const cell = cellOrder[i];
-    const col = cell % cols;
-    const row = Math.floor(cell / cols);
+      // 2. POSISI START (Jatuh dari atas layar)
+      const startX = endX + ((Math.random() - 0.5) * 150);
+      const startY = -size - (Math.random() * 400) - 100;
 
-    // ========== FASE 1: JATUH DARI ATAS (DENSE COVERAGE) ==========
-    // Ukuran EKSTREM 30px–180px (bukan 50–100px seperti sebelumnya): bunga
-    // besar menutup celah antar bunga kecil, sehingga tirai benar-benar
-    // 100% padat menutupi layar saat jatuh.
-    const size = 30 + Math.random() * 400;
-    const halfSize = size / 2;
+      // 3. POSISI SCATTER (Meledak keluar radial dari tengah)
+      const dx = endX - centerX;
+      const dy = endY - centerY;
+      const scatterAngle = Math.atan2(dy, dx);
+      const radius = Math.sqrt(dx * dx + dy * dy);
+      
+      const scatterDist = Math.max(vw, vh) + size + 150; 
+      const scatterX = centerX + Math.cos(scatterAngle) * scatterDist;
+      const scatterY = centerY + Math.sin(scatterAngle) * scatterDist;
+      
+      const scatterRot = -(180 + Math.random() * 360);
 
-    const endX = col * cellWidth + Math.random() * cellWidth;
-    const endY = row * cellHeight + Math.random() * cellHeight;
-    // Titik jatuh dimulai kira-kira di atas titik pendaratannya sendiri
-    // (bukan dari grid 12-kolom terpisah seperti kode lama) + sedikit
-    // goyangan horizontal acak supaya tetap terlihat natural.
-    const startX = endX + (Math.random() * 120 - 60);
-    const startY = -100 - Math.random() * 200;
+      // 4. STAGGER DELAY 
+      const fallDelay = (Math.random() * 0.4).toFixed(3); 
+      const scatterDelay = ((radius / maxRadius) * FLOWER_TRANSITION_CONFIG.scatterStaggerMaxMs / 1000).toFixed(3);
 
-    // ========== FASE 2: RADIAL CENTER-OUT DISPERSION ==========
-    // Arah lempar TIDAK LAGI acak (Math.random() * Math.PI * 2 dihapus).
-    // Dihitung dari vektor (titik tengah layar → posisi akhir bunga) pakai
-    // Math.atan2, sehingga setiap bunga terbang tepat menjauh dari pusat.
-    const dx = endX - centerX;
-    const dy = endY - centerY;
-    const scatterAngle = Math.atan2(dy, dx);
-    const radius = Math.sqrt(dx * dx + dy * dy);
-    const scatterDist = Math.max(vw, vh) * 1.3;
-    const scatterX = Math.round(Math.cos(scatterAngle) * scatterDist);
-    const scatterY = Math.round(Math.sin(scatterAngle) * scatterDist);
+      // Terapkan Styling via CSS Variables
+      img.style.width = `${size}px`;
+      img.style.height = `${size}px`;
+      img.style.marginLeft = `-${halfSize}px`;
+      img.style.marginTop = `-${halfSize}px`;
 
-    // Rotasi DIPAKSA hanya berlawanan arah jarum jam (nilai negatif):
-    // -180deg sampai -360deg.
-    const scatterRot = -(180 + Math.random() * 180);
+      img.style.setProperty('--start-x', `${startX}px`);
+      img.style.setProperty('--start-y', `${startY}px`);
+      img.style.setProperty('--end-x', `${endX}px`);
+      img.style.setProperty('--end-y', `${endY}px`);
+      img.style.setProperty('--scatter-x', `${scatterX}px`);
+      img.style.setProperty('--scatter-y', `${scatterY}px`);
+      img.style.setProperty('--end-rot', `${finalRotation}deg`);
+      img.style.setProperty('--rot', `${scatterRot}deg`);
+      
+      img.style.setProperty('--fall-delay', `${fallDelay}s`);
+      img.style.setProperty('--scatter-delay', `${scatterDelay}s`);
+      
+      img.style.setProperty('--fall-dur', `${FLOWER_TRANSITION_CONFIG.fallDurationMs / 1000}s`);
+      img.style.setProperty('--scatter-dur', `${FLOWER_TRANSITION_CONFIG.scatterDurationMs / 1000}s`);
 
-    // Staggered delay BERBASIS JARAK dari pusat: radius kecil (dekat pusat)
-    // → scatterDelay kecil (terbang duluan). Radius besar (di pinggir) →
-    // scatterDelay besar (terbang belakangan). Hasilnya: layar terlihat
-    // "membuka dari tengah" secara radial, bukan serempak/acak.
-    const scatterDelay = ((radius / maxRadius) * FLOWER_TRANSITION_CONFIG.scatterStaggerMaxMs / 1000).toFixed(3);
+      img.onerror = function() {
+        this.onerror = null;
+        this.src = DEFAULT_FLOWER_SVG;
+      };
+      img.src = flowerData.src;
 
-    const fallDelay = (i * 0.015).toFixed(3);
-
-    img.style.width = `${size}px`;
-    img.style.height = `${size}px`;
-    img.style.marginLeft = `-${halfSize}px`;
-    img.style.marginTop = `-${halfSize}px`;
-
-    // FASE 1 (Jatuh)
-    img.style.setProperty('--start-x', `${startX}px`);
-    img.style.setProperty('--start-y', `${startY}px`);
-    img.style.setProperty('--end-x', `${endX}px`);
-    img.style.setProperty('--end-y', `${endY}px`);
-
-    // FASE 2 (Scatter radial)
-    img.style.setProperty('--scatter-x', `${scatterX}px`);
-    img.style.setProperty('--scatter-y', `${scatterY}px`);
-    img.style.setProperty('--rot', `${scatterRot}deg`);
-
-    // Delay untuk cascade effect
-    img.style.setProperty('--fall-delay', `${fallDelay}s`);
-    img.style.setProperty('--scatter-delay', `${scatterDelay}s`);
-
-    img.onerror = function() {
-      this.onerror = null;
-      this.src = DEFAULT_FLOWER_SVG;
-    };
-    img.src = FLOWER_TRANSITION_CONFIG.flowerSrc;
-
-    stage.appendChild(img);
-    flowers.push(img);
+      fragment.appendChild(img);
+      flowers.push(img);
+    }
   }
 
-  // ========== TRIGGER FASE 1: JATUH ==========
+stage.appendChild(fragment);
+
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       flowers.forEach(f => f.classList.add('is-falling'));
     });
   });
 
-  const maxFallDelayMs = (count - 1) * 15;
-  const totalFallTimeMs = FLOWER_TRANSITION_CONFIG.fallDurationMs + maxFallDelayMs;
+  const totalFallTimeMs = FLOWER_TRANSITION_CONFIG.fallDurationMs + 400; 
 
-  // ========== TRIGGER FASE 2: SCATTER ==========
   const revealTimer = setTimeout(() => {
-    // PROTEKSI FATAL ERROR: Mencegah sistem freeze apabila terjadi kegagalan di logic navigasi luar
     try {
-      if (callback) callback();
+      if (callback) callback(); 
     } catch (error) {
-      console.error("FATAL ERROR pada eksekusi navigasi section (callback):", error);
+      console.error("Error pada eksekusi callback:", error);
     }
+
+    // KUNCI PERBAIKAN UX:
+    // Tambahkan class ini agar CSS langsung mematikan blur secara instan
+    overlay.classList.add('is-scattering-now');
 
     flowers.forEach(f => {
       f.classList.remove('is-falling');
       f.classList.add('is-scattering');
     });
 
-    // ========== FASE 3: CLEANUP ==========
     const totalScatterTimeMs = FLOWER_TRANSITION_CONFIG.scatterDurationMs + FLOWER_TRANSITION_CONFIG.scatterStaggerMaxMs;
 
     const cleanupTimer = setTimeout(() => {
-      overlay.classList.remove('active');
+      overlay.classList.remove('active', 'is-scattering-now');
       stage.innerHTML = '';
       isFlowerTransitioning = false;
-      // Kalau ada sceneTransition() lain yang di-queue saat siklus ini
-      // berjalan, jalankan sekarang — inilah yang menggantikan guard lama
-      // yang diam-diam membuang callback kedua.
       advanceFlowerQueue();
-    }, totalScatterTimeMs + 100);
+    }, totalScatterTimeMs); 
+    
     flowerCycleTimers.push(cleanupTimer);
 
   }, totalFallTimeMs + FLOWER_TRANSITION_CONFIG.holdDurationMs);
+  
   flowerCycleTimers.push(revealTimer);
 }
 
@@ -275,22 +271,31 @@ function advanceFlowerQueue() {
   runFlowerCycle(nextCallback);
 }
 
-// Wrapper transisi SPA yang dipanggil di seluruh aksi navigasi.
-// Catatan: fungsi ini sengaja hanya menerima 1 parameter (callback). Kalau
-// ada pemanggil yang mengirim argumen tambahan (mis. sceneTransition(fn, 280,
-// 420)), argumen itu diabaikan oleh JS dan TIDAK menyebabkan error — argumen
-// itu sudah dibersihkan dari semua titik pemanggilan di file ini karena
-// memang tidak pernah terpakai (lihat catatan di chat).
 function sceneTransition(callback) {
   flowerTransition(callback);
 }
- 
+
+function lightTransition(callback, durationMs = 550) {
+  const blackout = document.getElementById('scene-transition');
+  blackout.classList.add('fade-in-black');
+  
+  setTimeout(() => {
+    // Jalankan pergantian halaman saat layar gelap total
+    if (callback) callback();
+    
+    // Jeda sejenak agar DOM render selesai, lalu fade-out
+    setTimeout(() => {
+      blackout.classList.remove('fade-in-black');
+    }, 50);
+  }, durationMs);
+}
+
 // ============================================================
 // 1. LOADING SCREEN -> PASSWORD PAGE
 // ============================================================
 window.addEventListener('load', () => {
   setTimeout(() => {
-    sceneTransition(() => {
+    lightTransition(() => {
       hideSection(loadingScreen);
       showSection(passwordPage);
       const firstPin = document.querySelector('.pin-input');
@@ -426,16 +431,12 @@ const HOLD_DURATION_MS   = 2500; // lama tekan-tahan sampai lilin padam
 const IGNITE_DELAY_MS    = 700;  // jeda sebelum lilin otomatis menyala
 const RING_CIRCUMFERENCE = 169.6; // 2 * PI * r(27), harus sinkron dengan style.css
 
-// Konten wishes disimpan sebagai satu sumber data, bukan hardcode di HTML,
-// supaya gampang diedit tanpa nyentuh markup.
-// CATATAN: ganti ke kalimat yang spesifik ke orangnya, ini masih placeholder.
 const WISHES = [
-  'Makin Bahagia',
-  'Makin Sukses',
-  'Makin Banyak Rezeki',
-  'Makin Jarang Menghilang'
+  "Semoga kamu selalu dikelilingi kebahagiaan.",
+  "Semoga semua mimpimu perlahan menjadi nyata.",
+  "Semoga kita selalu punya alasan untuk tersenyum.",
+  "Semoga hari-harimu sehangat senyummu."
 ];
-
 const cakeSection      = document.getElementById('section-cake');
 const cakeDimOverlay   = document.getElementById('cake-dim-overlay');
 const cakeImg          = document.getElementById('cake-img');
@@ -732,15 +733,14 @@ function holdSuccess() {
 
   }, 500);
 
-  blownTextTimer = setTimeout(() => {
-    // BARU panggil transisi bunga SETELAH momen hening selesai
-    sceneTransition(() => {
-      hideSection(blownSection);
-      renderWishes();
-      showSection(wishSection);
-      wishSection.scrollTop = 0;
-    });
-  }, 4800); // Jeda hening yang dramatis
+blownTextTimer = setTimeout(() => {
+  lightTransition(() => {
+    hideSection(blownSection);
+    renderWishes();
+    showSection(wishSection);
+    wishSection.scrollTop = 0;
+  });
+}, 4800);
 }
 
 // Pointer Events menyatukan mouse & touch dalam satu API
@@ -778,132 +778,133 @@ function makePetalFlower() {
   return wrap;
 }
 
+
 // ============================================================
-// WISH SECTION REDESIGN: ZERO-LAYOUT-SHIFT MOTION
+// WISH SECTION: PREMIUM HANGING TAGS LOGIC
 // ============================================================
 
 function renderWishes() {
-  const wishesContainer = document.getElementById('wishes-container');
-  const wishHeader = document.getElementById('wish-header');
-  const wishFooter = document.getElementById('wish-footer-hint');
+  const container = document.getElementById('wishes-container');
+  const header = document.getElementById('wish-header');
+  if (!container) return;
   
-  if (!wishesContainer) return;
-  
-  wishesContainer.innerHTML = '';
+  container.innerHTML = '';
   wishAlreadyPicked = false;
-  
-  // Reset opacity elemen UI
-  if (wishHeader) wishHeader.style.opacity = '1';
-  if (wishFooter) wishFooter.style.opacity = '1';
-  
-  const wishPopup = document.getElementById('wish-popup');
+  if (header) header.style.opacity = '1';
+
+  // Sembunyikan popup jika sebelumnya terbuka
+  const popup = document.getElementById('wish-popup');
   const popupBackdrop = document.getElementById('wish-popup-backdrop');
   const popupCard = document.getElementById('wish-popup-card');
-
-  if (wishPopup) wishPopup.classList.add('hidden-section');
+  if (popup) popup.classList.add('hidden-section');
   if (popupBackdrop) popupBackdrop.classList.add('opacity-0');
   if (popupCard) {
-    popupCard.classList.add('opacity-0', 'scale-90', 'translate-y-6');
     popupCard.classList.remove('opacity-100', 'scale-100', 'translate-y-0');
+    popupCard.classList.add('opacity-0', 'scale-95', 'translate-y-4');
   }
 
-  // Koordinat Absolut terukur (% dari container)
-  // Menjamin jarak visual seimbang di layar HP maupun Desktop tanpa pergeseran
-  const absoluteCoordinates = [
-    { top: '16%', left: '28%', delay: '0s' },
-    { top: '38%', left: '72%', delay: '-1.2s' },
-    { top: '62%', left: '28%', delay: '-2.4s' },
-    { top: '84%', left: '72%', delay: '-3.6s' }
-  ];
-
   WISHES.forEach((label, index) => {
-    const card = document.createElement('div');
-    card.className = 'wish-card-item is-idle';
+    const wrapper = document.createElement('div');
+    wrapper.className = 'wish-tag-wrapper is-idle';
     
-    const coord = absoluteCoordinates[index % absoluteCoordinates.length];
-    card.style.top = coord.top;
-    card.style.left = coord.left;
-    card.style.animationDelay = coord.delay;
+    // Stagger animasi ayunan agar terlihat natural (tidak bergerak bersamaan)
+    wrapper.style.animationDelay = `${index * -0.8}s`;
+    
+    // Offset vertikal agar tinggi tali bervariasi secara elegan
+    wrapper.style.marginTop = index % 2 === 0 ? '0px' : '12px';
 
-    card.innerHTML = `
-      <div class="wish-card-inner">
-        <span class="text-gold/70 text-xs">✦</span>
-        <span class="wish-card-text">${label}</span>
+    wrapper.innerHTML = `
+      <div class="wish-string"></div>
+      <div class="wish-tag">
+        <div class="wish-tag-hole"></div>
+        <span class="wish-tag-text">${label}</span>
       </div>
+      <div class="wish-star-entity">✦</div>
     `;
 
-    card.addEventListener('click', () => handleWishClick(card, wishesContainer));
-    wishesContainer.appendChild(card);
+    wrapper.addEventListener('click', () => handleWishClick(wrapper, container));
+    container.appendChild(wrapper);
   });
 
+  // Efek ambient malam (Jika kamu pakai efek kunang-kunang/bunga)
   if (stopWishAmbient) stopWishAmbient();
-  stopWishAmbient = startAmbientPetals(wishSection, 4);
+  stopWishAmbient = startAmbientPetals(wishSection, 3);
 }
 
-function handleWishClick(selectedCard, container) {
+function handleWishClick(selectedWrapper, container) {
   if (wishAlreadyPicked) return;
   wishAlreadyPicked = true;
 
-  const wishHeader = document.getElementById('wish-header');
-  const wishFooter = document.getElementById('wish-footer-hint');
+  // 1. Pudarkan teks header perlahan
+  const header = document.getElementById('wish-header');
+  if (header) header.style.opacity = '0';
 
-  // 1. Redupkan header & footer perlahan
-  if (wishHeader) wishHeader.style.opacity = '0';
-  if (wishFooter) wishFooter.style.opacity = '0';
+  // ==============================================================
+  // FIX: ABSOLUTE CLONING (Mencegah Clipping & Posisi Tergantung Row)
+  // ==============================================================
+  const rect = selectedWrapper.getBoundingClientRect();
+  const flyingClone = selectedWrapper.cloneNode(true);
 
-  // 2. Tembakkan partikel cahaya pada titik kartu yang dipilih
-  spawnWishSparkles(selectedCard, container);
+  // Set clone menjadi fixed relative ke viewport browser (bebas overflow)
+  flyingClone.style.position = 'fixed';
+  flyingClone.style.left = `${rect.left}px`;
+  flyingClone.style.top = `${rect.top}px`;
+  flyingClone.style.width = `${rect.width}px`;
+  flyingClone.style.height = `${rect.height}px`;
+  flyingClone.style.margin = '0'; // Buang offset margin staggered bawaan
+  flyingClone.style.zIndex = '9999'; // Pastikan di atas segalanya
+  flyingClone.style.pointerEvents = 'none';
 
-  // 3. Eksekusi animasi terpisah untuk wish terpilih & wish lainnya
-  const allCards = container.querySelectorAll('.wish-card-item');
-  allCards.forEach((card) => {
-    card.classList.remove('is-idle');
-    if (card === selectedCard) {
-      card.classList.add('is-selected');
-    } else {
-      // Memudar di tempat persis tanpa berpindah koordinat
-      card.classList.add('is-fading');
-    }
+  flyingClone.classList.remove('is-idle');
+  document.body.appendChild(flyingClone); // Lempar ke root body
+
+  // 2. Pudarkan SEMUA tag asli di dalam container (termasuk yang di-klik)
+  const allWrappers = container.querySelectorAll('.wish-tag-wrapper');
+  allWrappers.forEach((wrapper) => {
+    wrapper.classList.remove('is-idle');
+    wrapper.classList.add('is-fading');
   });
 
-  // 4. Munculkan Modal Konfirmasi setelah efek sublimasi selesai (~1.2s)
+  // 3. Trigger animasi pada clone dengan jeda rendering
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      flyingClone.classList.add('is-selected');
+    });
+  });
+
+  // 4. Tampilkan Popup SETELAH animasi bintang selesai total
+  // Animasi total = 4.2s. Kita trigger di 4.5s (menambahkan jeda napas 300ms)
   setTimeout(() => {
-    const wishPopup = document.getElementById('wish-popup');
+    const popup = document.getElementById('wish-popup');
     const popupBackdrop = document.getElementById('wish-popup-backdrop');
     const popupCard = document.getElementById('wish-popup-card');
 
-    if (wishPopup) wishPopup.classList.remove('hidden-section');
-
+    if (popup) popup.classList.remove('hidden-section');
     requestAnimationFrame(() => {
       if (popupBackdrop) popupBackdrop.classList.remove('opacity-0');
       if (popupCard) {
-        popupCard.classList.remove('opacity-0', 'scale-90', 'translate-y-6');
+        popupCard.classList.remove('opacity-0', 'scale-95', 'translate-y-4');
         popupCard.classList.add('opacity-100', 'scale-100', 'translate-y-0');
       }
     });
-  }, 1200);
+  }, 4500); 
 
-  // 5. Transisi mulus ke Galeri setelah pesan dibaca (~4 detik)
+  // 5. Transisi ke Galeri (Sesuai kesepakatan flower curtain hanya di sini)
   setTimeout(() => {
+    flyingClone.remove(); // Bersihkan DOM
+
     sceneTransition(() => {
-      if (stopWishAmbient) { stopWishAmbient(); stopWishAmbient = null; }
-      hideSection(wishSection);
-      
-      const wishPopup = document.getElementById('wish-popup');
-      if (wishPopup) wishPopup.classList.add('hidden-section');
+  if (stopWishAmbient) { stopWishAmbient(); stopWishAmbient = null; }
+  hideSection(wishSection);
+  
+  const popup = document.getElementById('wish-popup');
+  if (popup) popup.classList.add('hidden-section');
 
-      resetGallery();
-      showSection(gallerySection);
-
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          buildGallery();
-          if (stopGalleryAmbient) stopGalleryAmbient();
-          stopGalleryAmbient = startAmbientPetals(gallerySection, 6);
-        });
-      });
-    });
-  }, 4800);
+  // TRIGGER SCRAPBOOK
+  buildScrapbook(); 
+  showSection(document.getElementById('section-scrapbook'));
+});
+  }, 9500); // 4.5s animasi + 5s durasi membaca popup
 }
 
 // Sparkle Effect Generator
@@ -1062,15 +1063,16 @@ function resetCakeSection() {
 }
 
 backToMenuBtn.addEventListener('click', () => {
-  sceneTransition(() => {
+  lightTransition(() => {
     resetCakeSection();
     hideSection(cakeSection);
     showSection(mainPage);
   });
 });
 
+// Back dari Wish
 wishBackBtn.addEventListener('click', () => {
-  sceneTransition(() => {
+  lightTransition(() => {
     if (stopWishAmbient) { stopWishAmbient(); stopWishAmbient = null; }
     hideSection(wishSection);
     showSection(mainPage);
@@ -1223,119 +1225,180 @@ const EXHIBITION_DATA = [
 
 let exhibitionObserver = null;
 
-function buildGallery() {
-  const container = document.getElementById('exhibition-container');
+// ============================================================
+// SCRAPBOOK ENGINE (MOBILE SCROLL & DESKTOP SPREADS)
+// ============================================================
+
+let isDesktopScrapbook = window.innerWidth >= 768;
+let currentSpreadIndex = 0;
+let totalSpreads = 0;
+
+function buildScrapbook() {
+  const container = document.getElementById('sb-pages-container');
   if (!container) return;
-
   container.innerHTML = '';
+  isDesktopScrapbook = window.innerWidth >= 768;
 
-  let currentDualGroup = null;
+  // Daftar Konten Halaman Custom
+  const pages = [
+    // HALAMAN 1: Pembuka Surat
+    `<div class="sb-page-bg w-full h-full p-6 sm:p-10 flex flex-col justify-center left-page sb-page">
+      <h3 class="font-script text-3xl sm:text-4xl text-[#8C4A44] mb-6">My Dear Isma,</h3>
+      <p class="sb-handwritten text-lg sm:text-xl leading-relaxed opacity-80">
+        Buku kecil ini dibuat untuk merayakan kita. <br><br>
+        Bukan hanya tentang momen besar, tapi juga hal-hal kecil yang sering terlewat, yang justru membuat segalanya terasa sempurna. <br><br>
+        Selamat membuka lembaran cerita kita.
+      </p>
+    </div>`,
+    
+    // HALAMAN 2: Momen Pertama (Dari Data Index 0)
+    `<div class="sb-kraft-bg w-full h-full p-6 sm:p-10 flex flex-col items-center justify-center right-page sb-page">
+      <div class="sb-polaroid rotate-2 transition-transform hover:rotate-0 hover:scale-105">
+        <div class="sb-tape -top-3 left-1/2 -translate-x-1/2 rotate-[-2deg]"></div>
+        <img src="${EXHIBITION_DATA[0].src}" class="w-48 h-48 sm:w-64 sm:h-64 object-cover" alt="First Moment">
+        <p class="font-script text-xl mt-4 text-center text-[#4A3520]">${EXHIBITION_DATA[0].title}</p>
+      </div>
+      <p class="font-body text-sm mt-8 text-center text-white/90 bg-black/20 p-3 rounded-md backdrop-blur-sm shadow-md italic">
+        "${EXHIBITION_DATA[0].desc}"
+      </p>
+    </div>`,
+    
+    // HALAMAN 3: Foto Favorit (Index 1 & 2)
+    `<div class="sb-page-bg w-full h-full p-6 flex flex-col items-center justify-center left-page sb-page">
+       <div class="relative w-full max-w-[300px] h-[400px]">
+         <div class="absolute top-0 left-0 sb-polaroid -rotate-3 z-10 scale-90">
+            <div class="sb-tape -top-2 left-4 rotate-[15deg] w-12"></div>
+            <img src="${EXHIBITION_DATA[1].src}" class="w-32 h-32 object-cover">
+         </div>
+         <div class="absolute bottom-10 right-0 sb-polaroid rotate-6 z-20 scale-95 shadow-xl">
+            <div class="sb-tape -top-2 right-4 rotate-[-10deg] w-12"></div>
+            <img src="${EXHIBITION_DATA[2].src}" class="w-40 h-40 object-cover">
+         </div>
+         <!-- Bunga hiasan SVG murni -->
+         <svg class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 opacity-30 text-[#D6A6A0]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12 2 10 7 6 7C2 7 2 12 2 12C2 12 7 14 7 18C7 22 12 22 12 22C12 22 14 17 18 17C22 17 22 12 22 12C22 12 17 10 17 6C17 2 12 2 12 2Z"/></svg>
+       </div>
+    </div>`,
 
-  EXHIBITION_DATA.forEach((item) => {
-    // Handling Layout Dual Stagger
-    if (item.type === 'dual-1') {
-      currentDualGroup = document.createElement('div');
-      currentDualGroup.className = 'exhibit-item layout-dual-stagger';
+    // HALAMAN 4: Things I Like About You
+    `<div class="sb-kraft-bg w-full h-full p-6 sm:p-10 flex flex-col items-center justify-center right-page sb-page">
+      <h3 class="font-display text-2xl sm:text-3xl text-white font-bold mb-6 tracking-wide drop-shadow-md">Things I Like About You</h3>
+      <div class="flex flex-col gap-4 w-full max-w-[250px]">
+        <div class="sb-sticky-note rotate-[-2deg]">♥ Cara kamu tersenyum saat menatapku</div>
+        <div class="sb-sticky-note rotate-[3deg] ml-4 bg-[#F2C4C4]">♥ Perhatian kecil yang selalu kamu lakukan</div>
+        <div class="sb-sticky-note rotate-[-1deg] mr-4 bg-[#CDE0C4]">♥ Bagaimana hadirmu selalu menenangkan</div>
+      </div>
+    </div>`,
+
+    // HALAMAN 5: Lagu Kita
+    `<div class="sb-page-bg w-full h-full p-6 sm:p-10 flex flex-col items-center justify-center left-page sb-page">
+      <div class="w-48 h-48 sm:w-56 sm:h-56 rounded-full bg-black shadow-2xl p-2 animate-[spin_10s_linear_infinite] mb-6 border-4 border-gray-800">
+        <img src="${EXHIBITION_DATA[3].src}" class="w-full h-full rounded-full object-cover opacity-80 mix-blend-screen" alt="Vinyl Cover">
+      </div>
+      <h4 class="font-display text-2xl font-bold text-[#4A3520]">Perfect</h4>
+      <p class="font-body text-sm text-[#8C4A44] tracking-widest uppercase mb-6">Ed Sheeran</p>
       
-      const el1 = createExhibitElement(item, 'dual-item-1');
-      currentDualGroup.appendChild(el1);
-      return;
+      <button class="px-6 py-2 bg-[#A66E68] text-white rounded-full font-body text-sm tracking-wide shadow-lg hover:scale-105 active:scale-95 transition-transform flex items-center gap-2">
+        <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current"><path d="M8 5v14l11-7z"/></svg> Putar Lagu Kita
+      </button>
+    </div>`,
+
+    // HALAMAN 6: Penutup (Surat Link)
+    `<div class="sb-page-bg w-full h-full p-6 sm:p-10 flex flex-col items-center justify-center right-page sb-page text-center relative">
+      <svg class="w-24 h-24 text-[#D6A6A0] mb-6 drop-shadow-md" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      <h3 class="font-script text-4xl text-[#4A3520] mb-2">Kamu & Aku</h3>
+      <p class="font-body italic text-sm text-[#4A3520]/70 mb-10 max-w-xs">"Terima kasih sudah menjadi bagian terindah dalam hidupku."</p>
+      
+      <button id="scrapbook-letter-btn" class="px-8 py-3 bg-gradient-to-r from-[#D6A6A0] to-[#C9A66B] text-[#241D18] rounded-full font-body font-bold text-sm tracking-widest uppercase shadow-[0_8px_20px_rgba(214,166,160,0.4)] hover:scale-105 active:scale-95 transition-all">
+        Lanjut ke Surat ❤️
+      </button>
+    </div>`
+  ];
+
+  if (isDesktopScrapbook) {
+    // Mode Desktop: Bungkus tiap 2 halaman menjadi 1 Spread (Kiri & Kanan)
+    for (let i = 0; i < pages.length; i += 2) {
+      const spread = document.createElement('div');
+      spread.className = `sb-spread ${i === 0 ? 'active' : 'next'}`;
+      spread.dataset.index = i / 2;
+      spread.innerHTML = `
+        ${pages[i] || ''}
+        ${pages[i + 1] || '<div class="sb-page right-page sb-page-bg"></div>'}
+      `;
+      container.appendChild(spread);
     }
-
-    if (item.type === 'dual-2' && currentDualGroup) {
-      const el2 = createExhibitElement(item, 'dual-item-2');
-      currentDualGroup.appendChild(el2);
-      container.appendChild(currentDualGroup);
-      currentDualGroup = null;
-      return;
-    }
-
-    // Standard Layout Items
-    const wrapper = document.createElement('div');
-    wrapper.className = `exhibit-item layout-${item.type}`;
-    wrapper.appendChild(createExhibitElement(item));
-    container.appendChild(wrapper);
-  });
-
-  // Inisialisasi Intersection Observer untuk Scroll Reveal
-  initExhibitionObserver();
-}
-
-function createExhibitElement(data, extraClass = '') {
-  const card = document.createElement('div');
-  card.className = `exhibit-card-wrapper ${extraClass}`;
-
-  card.innerHTML = `
-    <div class="exhibit-frame" onclick="openLightbox('${data.src}', '${data.title}')">
-      <img src="${data.src}" alt="${data.title}" class="exhibit-img" loading="lazy" />
-    </div>
-    <div class="exhibit-plaque">
-      <span class="exhibit-tag">${data.tag}</span>
-      <h3 class="exhibit-title">${data.title}</h3>
-      <p class="exhibit-desc">${data.desc}</p>
-    </div>
-  `;
-
-  return card;
-}
-
-function initExhibitionObserver() {
-  if (exhibitionObserver) exhibitionObserver.disconnect();
-
-  const items = document.querySelectorAll('.exhibit-item');
-  const footer = document.getElementById('exhibition-footer');
-
-  exhibitionObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-      }
+    totalSpreads = Math.ceil(pages.length / 2);
+    updateDesktopNavigation();
+  } else {
+    // Mode Mobile: Tumpuk Vertikal untuk Scroll Snap
+    pages.forEach(pageHTML => {
+      container.insertAdjacentHTML('beforeend', pageHTML);
     });
-  }, {
-    threshold: 0.15
-  });
+  }
 
-  items.forEach((item) => exhibitionObserver.observe(item));
-
-  // Observer khusus untuk footer tombol lanjut
-  if (footer) {
-    const footerObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          footer.style.opacity = '1';
-        }
+  // Pasang Listener tombol Surat di akhir buku
+  setTimeout(() => {
+    const letterBtn = document.getElementById('scrapbook-letter-btn');
+    if (letterBtn) {
+      letterBtn.addEventListener('click', () => {
+        lightTransition(() => {
+          hideSection(document.getElementById('section-scrapbook'));
+          openMessageSection();
+        });
       });
-    }, { threshold: 0.3 });
-    footerObserver.observe(footer);
+    }
+  }, 100);
+}
+
+// --------------------------------------------------
+// INTERAKSI COVER & NAVIGASI
+// --------------------------------------------------
+const sbCover = document.getElementById('sb-cover');
+const sbPagesContainer = document.getElementById('sb-pages-container');
+
+sbCover.addEventListener('click', () => {
+  if (isDesktopScrapbook) {
+    sbCover.classList.add('is-open-desktop');
+    setTimeout(() => {
+      sbPagesContainer.classList.add('!opacity-100', '!pointer-events-auto');
+    }, 400); // Sinkron dengan pertengahan animasi flip cover
+  } else {
+    sbCover.classList.add('is-open-mobile');
+    sbPagesContainer.classList.add('!opacity-100', '!pointer-events-auto');
   }
+});
+
+// Logika Pindah Halaman Desktop (CSS Spreads)
+document.getElementById('sb-prev-btn').addEventListener('click', () => navigateDesktop(-1));
+document.getElementById('sb-next-btn').addEventListener('click', () => navigateDesktop(1));
+
+function navigateDesktop(direction) {
+  const newIndex = currentSpreadIndex + direction;
+  if (newIndex < 0 || newIndex >= totalSpreads) return;
+
+  const spreads = document.querySelectorAll('.sb-spread');
+  spreads[currentSpreadIndex].className = `sb-spread ${direction > 0 ? 'prev' : 'next'}`;
+  currentSpreadIndex = newIndex;
+  spreads[currentSpreadIndex].className = 'sb-spread active';
+  updateDesktopNavigation();
 }
 
-function resetGallery() {
-  const container = document.getElementById('exhibition-container');
-  const footer = document.getElementById('exhibition-footer');
-  if (container) container.innerHTML = '';
-  if (footer) footer.style.opacity = '0';
-  if (exhibitionObserver) exhibitionObserver.disconnect();
-  closeLightbox();
+function updateDesktopNavigation() {
+  document.getElementById('sb-prev-btn').style.display = currentSpreadIndex === 0 ? 'none' : 'flex';
+  document.getElementById('sb-next-btn').style.display = currentSpreadIndex === totalSpreads - 1 ? 'none' : 'flex';
 }
 
-// Open & Close Lightbox
-function openLightbox(src, caption) {
-  const lb = document.getElementById('lightbox');
-  const lbImg = document.getElementById('lightbox-img');
-  const lbCap = document.getElementById('lightbox-caption');
-
-  if (lb && lbImg) {
-    lbImg.src = src;
-    if (lbCap) lbCap.textContent = caption;
-    lb.classList.remove('hidden-section');
-  }
-}
-
-function closeLightbox() {
-  const lb = document.getElementById('lightbox');
-  if (lb) lb.classList.add('hidden-section');
-}
+// Tombol Kembali utama untuk keluar dari Scrapbook
+document.getElementById('scrapbook-back-btn').addEventListener('click', () => {
+  lightTransition(() => {
+    // Reset state saat keluar
+    sbCover.classList.remove('is-open-desktop', 'is-open-mobile');
+    sbPagesContainer.classList.remove('!opacity-100', '!pointer-events-auto');
+    currentSpreadIndex = 0;
+    
+    hideSection(document.getElementById('section-scrapbook'));
+    showSection(document.getElementById('main-page'));
+  });
+});
 
 // Navigasi Event Listeners
 document.addEventListener('DOMContentLoaded', () => {
@@ -1344,37 +1407,28 @@ document.addEventListener('DOMContentLoaded', () => {
   const lightboxClose = document.getElementById('lightbox-close');
   const lightboxBackdrop = document.getElementById('lightbox-backdrop');
 
-  if (galleryBackBtn) {
-    galleryBackBtn.addEventListener('click', () => {
-      sceneTransition(() => {
-        resetGallery();
-        hideSection(document.getElementById('section-gallery'));
-        showSection(document.getElementById('main-page'));
-      });
+if (galleryBackBtn) {
+  galleryBackBtn.addEventListener('click', () => {
+    lightTransition(() => {
+      resetGallery();
+      hideSection(document.getElementById('section-gallery'));
+      showSection(document.getElementById('main-page'));
     });
-  }
-
-  if (galleryLetterBtn) {
-    galleryLetterBtn.addEventListener('click', () => {
-      sceneTransition(() => {
-        resetGallery();
-        hideSection(document.getElementById('section-gallery'));
-        openMessageSection();
-      });
-    });
-  }
-
-  if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
-  if (lightboxBackdrop) lightboxBackdrop.addEventListener('click', closeLightbox);
-});
-
-galleryLetterBtn.addEventListener('click', () => {
-  sceneTransition(() => {
-    resetGallery();
-    hideSection(gallerySection);
-    openMessageSection();
   });
+}
+
+if (galleryLetterBtn) {
+  galleryLetterBtn.addEventListener('click', () => {
+    lightTransition(() => {
+      resetGallery();
+      hideSection(document.getElementById('section-gallery'));
+      openMessageSection();
+    });
+  });
+}
+
 });
+
 
 function openMessageSection() {
   showSection(msgSection);
@@ -1422,8 +1476,8 @@ document.querySelectorAll('.menu-icon').forEach((btn) => {
       });
     } else if (menu === 'galeri') {
       openGallery();
-    } else if (menu === 'pesan') {
-      sceneTransition(() => {
+      } else if (menu === 'pesan') {
+      lightTransition(() => {
         hideSection(mainPage);
         openMessageSection();
       });
@@ -1483,10 +1537,9 @@ if (flowerBouquetWrap) {
   });
 }
 
-// Kembali ke menu dari section message
 msgBackBtn.addEventListener('click', () => {
   closeFlowerModal();
-  sceneTransition(() => {
+  lightTransition(() => {
     if (stopMessageAmbient) { stopMessageAmbient(); stopMessageAmbient = null; }
     hideSection(msgSection);
     showSection(mainPage);
@@ -1778,8 +1831,6 @@ function typeCharacter() {
   }
 }
 
-// Tap di mana saja untuk skip atau lanjut
-// Ganti bagian transisi Typing Story menjadi:
 introSection.addEventListener('click', () => {
   if (charIndex < storyText.length && !isTypingSkipped) {
     isTypingSkipped = true;
@@ -1787,12 +1838,9 @@ introSection.addEventListener('click', () => {
     typingContainer.textContent = storyText;
     typingContainer.classList.remove('typing-cursor');
   } else {
-    // Lanjut ke Memory Section
-    sceneTransition(() => {
+    lightTransition(() => {
       hideSection(introSection);
       showSection(document.getElementById('section-memory'));
-      
-      // Trigger animasi fade-in elemen memori
       setTimeout(() => {
         document.getElementById('mem-text-1').classList.remove('opacity-0', 'translate-y-4');
         document.getElementById('mem-video-frame').classList.remove('opacity-0', 'scale-95');
@@ -1803,9 +1851,8 @@ introSection.addEventListener('click', () => {
   }
 });
 
-// Listener untuk tombol lanjut di Memory Section
 document.getElementById('btn-lanjut-memory').addEventListener('click', () => {
-  sceneTransition(() => {
+  lightTransition(() => {
     hideSection(document.getElementById('section-memory'));
     showSection(mainPage);
   });
@@ -1828,71 +1875,76 @@ mainPageEl.addEventListener('mouseleave', () => {
   mixtapeCard.style.transform = `perspective(1000px) rotateY(0deg) rotateX(0deg)`;
 });
 
-// 3. INTERACTIVE ENVELOPE (SURAT)
-const envelopeWrapper = document.getElementById('envelope-wrapper');
-const envelopeFlap = document.getElementById('envelope-flap');
-const envelopeFront = document.getElementById('envelope-front');
-const letterContentWrapper = document.getElementById('letter-content-wrapper');
+// ============================================================
+// 6. SECTION MESSAGE — SURAT EMOSIONAL (REMASTERED)
+// ============================================================
+const envelopeContainer = document.getElementById('envelope-container');
+const envelopePaper = document.getElementById('the-letter-paper');
+const letterRevealTexts = document.querySelectorAll('.letter-reveal-text');
+const readingBackBtn = document.getElementById('msg-back-btn');
 
-let isEnvelopeOpened = false;
+let letterState = 0; // 0: Idle, 1: Flap Terbuka, 2: Reading Mode
 
-envelopeWrapper.addEventListener('click', () => {
-  if (isEnvelopeOpened) return;
-  isEnvelopeOpened = true;
-
-  // 1. Buka Flap
-  envelopeFlap.classList.add('envelope-open-flap');
-  document.getElementById('envelope-text').classList.add('hidden');
-  
-  // 2. Hilangkan penutup depan amplop
-  setTimeout(() => {
-    envelopeFront.classList.add('envelope-fade-front');
-  }, 300);
-
-  // 3. Tarik Kertas ke atas & mulai animasi surat (stagger)
-  setTimeout(() => {
-    letterContentWrapper.classList.add('envelope-pull-letter');
+envelopeContainer.addEventListener('click', () => {
+  if (letterState === 0) {
+    // FASE 1: Membuka Amplop (Wax Seal pecah, Flap naik, Kertas naik)
+    letterState = 1;
+    envelopeContainer.classList.add('is-opened');
     
-    // Trigger animasi paragraf surat yang sudah ada di sistemmu
-    const lines = document.querySelectorAll('.letter-line, .letter-sign');
-    lines.forEach((line, i) => {
-      setTimeout(() => line.classList.add('line-revealed'), 400 + (i * 200));
-    });
-
-    // Tampilkan tombol penutup setelah surat selesai dibaca
-    const closingCard = document.querySelector('.closing-card');
-    const openBtn = document.getElementById('open-flower-btn');
-    const letterDelay = 400 + (lines.length * 200) + 400;
-
-    if (closingCard) { setTimeout(() => closingCard.classList.add('card-revealed'), letterDelay); }
-    if (openBtn) { setTimeout(() => openBtn.classList.add('btn-revealed'), letterDelay + 200); }
-
-  }, 800);
+    // Auto lanjut ke Fase 2 setelah delay memberikan user waktu melihat kertas naik
+    setTimeout(() => {
+      triggerReadingMode();
+    }, 1800); 
+  }
 });
 
-// Pastikan saat section message dibuka ulang, amplop tertutup kembali
-const originalOpenMessageSection = openMessageSection; // Ambil referensi fungsi lama
-window.openMessageSection = function() {
-  // Reset envelope
-  isEnvelopeOpened = false;
-  envelopeFlap.classList.remove('envelope-open-flap');
-  envelopeFront.classList.remove('envelope-fade-front');
-  letterContentWrapper.classList.remove('envelope-pull-letter');
-  document.getElementById('envelope-text').classList.remove('hidden');
+function triggerReadingMode() {
+  if (letterState !== 1) return;
   
-  // Reset line-revealed
-  document.querySelectorAll('.letter-line, .letter-sign').forEach(el => el.classList.remove('line-revealed'));
-  const closingCard = document.querySelector('.closing-card');
-  const openBtn = document.getElementById('open-flower-btn');
-  if(closingCard) closingCard.classList.remove('card-revealed');
-  if(openBtn) openBtn.classList.remove('btn-revealed');
+  // FASE 2: Transisi ke Layar Penuh
+  letterState = 2;
+  envelopeContainer.classList.add('reading-mode');
+  readingBackBtn.classList.add('show-back-btn');
 
-  // Jalankan fungsi aslinya untuk show section (hilangkan animasi otomatis lamanya)
-  showSection(msgSection);
-  msgSection.scrollTop = 0;
-  if (stopMessageAmbient) stopMessageAmbient();
-  stopMessageAmbient = startAmbientPetals(msgSection, 5);
+  // Matikan pointer-events envelope container agar tidak mengganggu scroll
+  envelopeContainer.style.cursor = 'default';
+
+  // FASE 3: Staggered Text Reveal
+  // Eksekusi setelah kertas selesai membesar penuh (sekitar 1 detik)
+  setTimeout(() => {
+    letterRevealTexts.forEach((textLine, index) => {
+      // Delay dinamis agar paragraf muncul satu per satu
+      setTimeout(() => {
+        textLine.classList.add('is-revealed');
+      }, index * 400); // 400ms antar paragraf
+    });
+  }, 1000); 
 }
+
+// Reset Fungsi saat Message Section ditutup atau dipanggil ulang
+window.openMessageSection = function() {
+  // Reset Semua State ke Awal
+  letterState = 0;
+  envelopeContainer.classList.remove('is-opened', 'reading-mode');
+  readingBackBtn.classList.remove('show-back-btn');
+  envelopeContainer.style.cursor = 'pointer';
+  
+  letterRevealTexts.forEach(el => el.classList.remove('is-revealed'));
+  envelopePaper.scrollTop = 0;
+
+  showSection(msgSection);
+  if (stopMessageAmbient) stopMessageAmbient();
+  stopMessageAmbient = startAmbientPetals(msgSection, 3); // Bunga ambient sedikit saja agar surat fokus
+}
+
+// Tombol Kembali dari dalam Mode Baca Surat
+readingBackBtn.addEventListener('click', () => {
+  sceneTransition(() => {
+    if (stopMessageAmbient) { stopMessageAmbient(); stopMessageAmbient = null; }
+    hideSection(msgSection);
+    showSection(mainPage);
+  });
+});
 
 // 4. CLIMAX & LOVE COUNTER (Ganti fungsi Buka Bunga menjadi ke Outro)
 const sectionOutro = document.getElementById('section-outro');
@@ -1917,7 +1969,7 @@ function updateLoveCounter() {
 // Timpa event listener bawaan untuk tombol Buka Bunga
 btnBukaBunga.removeEventListener('click', openFlowerModal); 
 btnBukaBunga.addEventListener('click', () => {
-  sceneTransition(() => {
+  lightTransition(() => {
     hideSection(msgSection);
     showSection(sectionOutro);
     

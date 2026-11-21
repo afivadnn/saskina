@@ -1269,6 +1269,158 @@ button {
 }
 
 /* ==========================================================
+   SCRAPBOOK (MOBILE-FIRST: VERTICAL SNAP SCROLL)
+   ========================================================== */
+
+/* Tekstur Dasar Vintage */
+.sb-cover {
+  background: #A66E68; /* Pink Vintage */
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.2'/%3E%3C/svg%3E");
+  box-shadow: inset -10px 0 30px rgba(0,0,0,0.3);
+}
+
+.sb-page-bg {
+  background: #F4EAE0;
+  background-image: 
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E"),
+    linear-gradient(90deg, rgba(0,0,0,0.06) 0%, transparent 2%, transparent 98%, rgba(0,0,0,0.03) 100%);
+  box-shadow: inset 0 0 40px rgba(139, 90, 43, 0.1);
+}
+
+.sb-kraft-bg {
+  background: #C49A6C;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.15'/%3E%3C/svg%3E");
+}
+
+/* Elemen Dekoratif Scrapbook */
+.sb-polaroid {
+  background: #FFFDF9;
+  padding: 10px 10px 30px 10px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  position: relative;
+}
+
+.sb-tape {
+  position: absolute;
+  width: 80px;
+  height: 25px;
+  background: rgba(230, 220, 200, 0.6);
+  border-left: 2px dashed rgba(0,0,0,0.1);
+  border-right: 2px dashed rgba(0,0,0,0.1);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  backdrop-filter: blur(2px);
+  z-index: 2;
+}
+
+.sb-sticky-note {
+  background: #FDF2B3;
+  padding: 15px;
+  box-shadow: 2px 4px 10px rgba(0,0,0,0.15);
+  transform: rotate(2deg);
+  font-family: 'Caveat', cursive;
+  font-size: 1.2rem;
+  color: #4A3520;
+}
+
+.sb-handwritten {
+  font-family: 'Caveat', cursive;
+  color: #382A1D;
+}
+
+/* --------------------------------------------------
+   MOBILE LAYOUT (<768px): FULLSCREEN SCROLL SNAP
+-------------------------------------------------- */
+.sb-pages-container {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sb-page {
+  width: 100vw;
+  height: 100vh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 2rem 1.5rem;
+  overflow: hidden;
+}
+
+/* Animasi Buka Cover Mobile */
+.sb-cover.is-open-mobile {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------
+   DESKTOP LAYOUT (>=768px): 3D BOOK FLIP
+-------------------------------------------------- */
+@media (min-width: 768px) {
+  #scrapbook-engine {
+    perspective: 2500px;
+  }
+  
+  .sb-cover {
+    transform-origin: left center;
+    border-radius: 4px 12px 12px 4px;
+  }
+
+  .sb-cover.is-open-desktop {
+    transform: rotateY(-130deg);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sb-pages-container {
+    overflow: visible;
+    transform-style: preserve-3d;
+  }
+
+  /* Struktur Spreads (2 Halaman bersebelahan) */
+  .sb-spread {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    transform-style: preserve-3d;
+    transform-origin: center;
+    transition: transform 0.8s cubic-bezier(0.4, 0.0, 0.2, 1), opacity 0.8s ease;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sb-spread.active {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 10;
+  }
+
+  /* Animasi Transisi Halaman (Crossfade + Slide untuk stabilitas) */
+  .sb-spread.prev { transform: translateX(-50px) rotateY(5deg); opacity: 0; }
+  .sb-spread.next { transform: translateX(50px) rotateY(-5deg); opacity: 0; }
+
+  .sb-page {
+    width: 50%;
+    height: 100%;
+    scroll-snap-align: none;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.05);
+  }
+  
+  /* Gradien lipatan tengah buku */
+  .sb-page.left-page {
+    border-radius: 8px 0 0 8px;
+    background-image: linear-gradient(90deg, transparent 95%, rgba(0,0,0,0.15) 100%);
+  }
+  .sb-page.right-page {
+    border-radius: 0 8px 8px 0;
+    background-image: linear-gradient(270deg, transparent 95%, rgba(0,0,0,0.15) 100%);
+  }
+}
+
+/* ==========================================================
    LIGHTBOX
    ========================================================== */
 .lightbox {
@@ -1371,6 +1523,16 @@ button {
   pointer-events: auto;
 }
 
+/* ========================================================== 
+   PERBAIKAN: BACKDROP BLUR PENGHAPUSAN INSTAN SAAT SCATTER
+   ========================================================== */
+.flower-transition-overlay.is-scattering-now .flower-transition-backdrop {
+  opacity: 0 !important;
+  backdrop-filter: blur(0px) !important;
+  -webkit-backdrop-filter: blur(0px) !important;
+  transition: opacity 0.2s ease-out, backdrop-filter 0.2s ease-out !important;
+}
+
 /* Backdrop: Tutup gelap saat bunga jatuh */
 .flower-transition-backdrop {
   position: absolute;
@@ -1380,19 +1542,21 @@ button {
   height: 100%;
   background: linear-gradient(
     135deg,
-    rgba(36, 29, 24, 0.75) 0%,
-    rgba(51, 42, 35, 0.85) 50%,
+    rgba(36, 29, 24, 0.85) 0%,
     rgba(14, 10, 8, 0.95) 100%
   );
   opacity: 0;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  /* Blur diturunkan menjadi 4px saja, atau hapus baris ini jika masih terasa berat */
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  /* Saat 'active' dicabut (keluar), transisi hanya butuh 150ms */
+  transition: opacity 0.15s ease-out;
   will-change: opacity;
 }
 
 .flower-transition-overlay.active .flower-transition-backdrop {
   opacity: 1;
+  transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Stage: Container positioning untuk animasi flowers */
@@ -1414,14 +1578,12 @@ button {
   object-fit: contain;
   display: block;
   opacity: 0;
-  /* Initial state: Hidden di atas layar */
   transform: translate3d(0, -500px, 0) scale(1) rotate(0deg);
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
-  /* Filter untuk soft glow — sedikit dihangatkan (gold + dusty rose) supaya
-     mendukung nuansa romantis saat bunga tersebar di Fase 2 */
-  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 18px rgba(214, 166, 160, 0.4)) drop-shadow(0 0 30px rgba(201, 166, 107, 0.18));
+  /* PERBAIKAN PERFORMA: Batasi hanya 1 drop-shadow sederhana untuk GPU */
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
   will-change: transform, opacity;
   backface-visibility: hidden;
   perspective: 1000px;
@@ -1431,10 +1593,8 @@ button {
    FASE 1: JATUH DARI ATAS KE POSISI GRID (DENSE COVERAGE)
    ========================================================== */
 .flower-curtain.is-falling {
-  animation: flowerFallPhase 1.8s cubic-bezier(0.19, 1, 0.22, 1) var(--fall-delay, 0s) forwards;
-  /* 1.8s = fallDurationMs. cubic-bezier(0.19,1,0.22,1) = ease-out-expo:
-     dramatis di awal (jatuh cepat) lalu "mendarat" lembut di posisi akhir —
-     menghindari kesan linear/jatuh kaku. */
+  /* Durasi diatur dari variable var(--fall-dur) kiriman JavaScript */
+  animation: flowerFallPhase var(--fall-dur) cubic-bezier(0.19, 1, 0.22, 1) var(--fall-delay, 0s) forwards;
 }
 
 /* 
@@ -1449,17 +1609,16 @@ button {
 @keyframes flowerFallPhase {
   0% {
     opacity: 0;
-    transform: translate3d(var(--start-x, 50vw), var(--start-y, -300px), 0) scale(0.8) rotate(-10deg);
+    transform: translate3d(var(--start-x, 50vw), var(--start-y, -300px), 0) scale(0.8) rotate(-20deg);
   }
   
   50% {
-    opacity: 0.6;
+    opacity: 1; /* Opacity penuh lebih cepat agar background tertutup lebih awal */
   }
   
   100% {
     opacity: 1;
-    /* End position: Grid dense coverage — lihat kalkulasi cols/rows di script.js */
-    transform: translate3d(var(--end-x, 50vw), var(--end-y, 50vh), 0) scale(1) rotate(0deg);
+    transform: translate3d(var(--end-x, 50vw), var(--end-y, 50vh), 0) scale(1) rotate(var(--end-rot, 0deg));
   }
 }
 
@@ -1468,13 +1627,8 @@ button {
    MENJAUH DARI TITIK TENGAH LAYAR)
    ========================================================== */
 .flower-curtain.is-scattering {
-  animation: flowerScatterPhase 1.9s cubic-bezier(0.22, 1, 0.36, 1) var(--scatter-delay, 0s) forwards;
-  /* 1.9s = scatterDurationMs (diperlambat dari 1.4s). cubic-bezier(0.22,1,0.36,1)
-     = varian ease-out-expo yang lebih lembut di ekor animasi dibanding fase
-     jatuh — flower terasa "melayang pergi" pelan-pelan, bukan meluncur cepat
-     lalu berhenti mendadak. --scatter-delay sendiri sudah berbasis JARAK dari
-     pusat layar (dihitung di script.js), sehingga elemen yang lebih dekat ke
-     pusat mulai animasi ini lebih dulu → efek "membuka dari tengah". */
+  /* Durasi diatur dari variable var(--scatter-dur) kiriman JavaScript */
+  animation: flowerScatterPhase var(--scatter-dur) cubic-bezier(0.22, 1, 0.36, 1) var(--scatter-delay, 0s) forwards;
 }
 
 /*
@@ -1490,13 +1644,11 @@ button {
 @keyframes flowerScatterPhase {
   0% {
     opacity: 1;
-    /* Start dari posisi akhir fase 1 */
-    transform: translate3d(var(--end-x, 50vw), var(--end-y, 50vh), 0) scale(1) rotate(0deg);
+    transform: translate3d(var(--end-x, 50vw), var(--end-y, 50vh), 0) scale(1) rotate(var(--end-rot, 0deg));
   }
   
   100% {
     opacity: 0;
-    /* Scatter: menjauh dari pusat layar (radial), rotasi CCW saja */
     transform: translate3d(var(--scatter-x, 100vw), var(--scatter-y, 100vh), 0) scale(1.2) rotate(var(--rot, -360deg));
   }
 }
@@ -2533,19 +2685,7 @@ button {
   display: none; /* Matikan frosted glass agar tidak tabrakan dengan polaroid */
 }
 
-/* 2. Interactive Envelope Animation */
-.envelope-open-flap {
-  transform: rotateX(180deg);
-  z-index: 1 !important;
-}
-.envelope-fade-front {
-  opacity: 0;
-  pointer-events: none;
-}
-.envelope-pull-letter {
-  opacity: 1 !important;
-  transform: translateY(0) !important;
-}
+
 
 /* 3. Blinking Cursor untuk Typing Story */
 .typing-cursor::after {
@@ -2624,37 +2764,8 @@ button {
   transition: opacity 0.8s ease, transform 0.8s ease !important;
 }
 
-/* STATE 2: Wish yang DIPILIH naik, bersinar, dan melayang menjadi cahaya */
-.wish-card-item.is-selected {
-  z-index: 30;
-  pointer-events: none;
-  animation: wishAcceptance 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
-}
 
-@keyframes wishAcceptance {
-  0% {
-    transform: translate(-50%, -50%) scale(1);
-    filter: brightness(1);
-    box-shadow: 0 0 20px rgba(214, 166, 160, 0.3);
-  }
-  30% {
-    transform: translate(-50%, -50%) scale(1.08);
-    border-color: #E8C97A;
-    filter: brightness(1.5);
-    box-shadow: 0 0 40px rgba(232, 201, 122, 0.8), 0 0 80px rgba(214, 166, 160, 0.5);
-  }
-  70% {
-    transform: translate(-50%, -120px) scale(1.15);
-    opacity: 0.9;
-    filter: brightness(2.2);
-    box-shadow: 0 0 60px rgba(255, 255, 255, 0.9);
-  }
-  100% {
-    transform: translate(-50%, -220px) scale(0.2);
-    opacity: 0;
-    filter: brightness(3) blur(8px);
-  }
-}
+
 
 /* Partikel Bintang Cahaya */
 .wish-sparkle-particle {
@@ -2852,4 +2963,337 @@ button {
   .layout-portrait-single {
     max-width: 55%;
   }
+}
+
+/* ==========================================================
+   WISH SECTION: PREMIUM HANGING TAGS & MAGIC STAR
+   ========================================================== */
+
+.wish-magical-bg {
+  background: radial-gradient(ellipse at 50% 30%, #1A1512 0%, #0E0A08 60%, #050304 100%);
+}
+
+.wish-tag-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 auto;
+  /* KUNCI: Lebar dibatasi maksimal 22vh agar tidak raksasa di layar lebar/pendek */
+  width: clamp(100px, min(35vw, 22vh), 140px);
+  transform-origin: top center;
+  will-change: transform, opacity;
+}
+/* Animasi Ayunan (Idle) */
+.wish-tag-wrapper.is-idle {
+  animation: gentleSwing 4s ease-in-out infinite alternate;
+}
+
+@keyframes gentleSwing {
+  0% { transform: rotate(-3deg); }
+  100% { transform: rotate(3deg); }
+}
+
+.wish-string {
+  width: 1.5px;
+  height: clamp(15px, 4vh, 35px);
+  background: linear-gradient(to top, rgba(201, 166, 107, 0.6) 0%, transparent 100%);
+  transition: opacity 0.4s ease;
+}
+
+.wish-tag {
+  position: relative;
+  width: 100%;
+  /* Hapus min-height statis (140px) yang menyebabkan overflow */
+  min-height: auto; 
+  aspect-ratio: 3/4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* Padding responsif agar teks tidak menyentuh ujung kartu */
+  padding: clamp(0.5rem, 2vh, 1rem) 0.5rem;
+  cursor: pointer;
+  background: linear-gradient(145deg, #FAF4EA 0%, #E6D5B8 100%) !important;
+  opacity: 1 !important; 
+  visibility: visible !important;
+  border: 1px solid rgba(201, 166, 107, 0.5);
+  border-radius: 6px 6px 12px 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3), inset 0 2px 5px rgba(255, 255, 255, 0.7);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s ease, opacity 0.5s ease;
+}
+
+/* Lubang Tali Tag */
+.wish-tag-hole {
+  width: 6px;
+  height: 6px;
+  background: #0E0A08; /* Warna latar malam */
+  border-radius: 50%;
+  margin-top: -8px;
+  margin-bottom: 15px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8), 0 1px 1px rgba(255, 255, 255, 0.5);
+}
+
+.wish-tag-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(0.8rem, min(3.5vw, 2.2vh), 1.15rem);
+  font-style: italic;
+  font-weight: 600;
+  color: #241D18;
+  text-align: center;
+  line-height: 1.25;
+  transition: opacity 0.3s ease;
+}
+
+/* Efek Hover / Ketuk */
+.wish-tag-wrapper.is-idle .wish-tag:hover {
+  transform: translateY(-4px) scale(1.02);
+  border-color: #C9A66B;
+  box-shadow: 0 15px 30px rgba(201, 166, 107, 0.2), inset 0 2px 5px rgba(255, 255, 255, 0.9);
+}
+
+
+
+/* -------------------------------------------
+   ANIMASI PEMILIHAN WISH
+------------------------------------------- */
+
+/* Bintang yang Sembunyi di dalam Tag */
+.wish-star-entity {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  font-size: 2rem;
+  color: #F3E8D8;
+  text-shadow: 0 0 15px #C9A66B, 0 0 30px #F3E8D8;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 20;
+  transition: all 0.5s ease;
+}
+
+/* Status 1: Tag yang TIDAK dipilih memudar (tetap di posisinya, NO LAYOUT SHIFT) */
+.wish-tag-wrapper.is-fading {
+  opacity: 0;
+  transform: scale(0.95);
+  transition: opacity 1.5s ease, transform 1.5s ease;
+  pointer-events: none;
+}
+
+/* ==========================================================
+   WISH SELECTION ANIMATION (CINEMATIC TIMING 4.2s)
+   ========================================================== */
+
+/* 1. Pengendali Utama (Bergerak ke atas) */
+.wish-tag-wrapper.is-selected {
+  animation: shootToSkyCinematic 4.2s cubic-bezier(0.35, 0, 0.15, 1) forwards !important;
+}
+
+/* 2. Tali menghilang cepat */
+.wish-tag-wrapper.is-selected .wish-string {
+  animation: fadeOutString 0.6s ease forwards;
+}
+
+/* 3. Kertas berubah jadi cahaya (Override transition bawaan) */
+.wish-tag-wrapper.is-selected .wish-tag {
+  animation: tagToLight 1.6s ease forwards !important;
+  transition: none !important; 
+}
+
+/* 4. Bintang Muncul dan Mengambil Alih */
+.wish-tag-wrapper.is-selected .wish-star-entity {
+  animation: starEmerge 4.2s ease forwards !important;
+}
+
+/* --- KEYFRAMES --- */
+
+/* Pengaturan Ketinggian dan Kecepatan Bintang */
+@keyframes shootToSkyCinematic {
+  0% { transform: translateY(0); }
+  /* 0 - 0.6s (14%): Tahan posisi di tempat saat kertas membesar & bersinar */
+  14% { transform: translateY(0); }
+  /* 0.6 - 1.6s (38%): Mulai terangkat SANGAT perlahan saat kertas hancur jadi cahaya */
+  38% { transform: translateY(-15px); }
+  /* 1.6 - 3.2s (76%): Zero Gravity Float (melayang perlahan ke atas) */
+  76% { transform: translateY(-90px); }
+  /* 3.2 - 4.2s (100%): Melesat secepat kilat menembus langit malam */
+  100% { transform: translateY(-130vh) scale(0.6); }
+}
+
+/* Pengaturan Fisik Kertas */
+@keyframes tagToLight {
+  0% {
+    transform: scale(1);
+    filter: brightness(1);
+    opacity: 1;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  }
+  /* Di 0.6s (37.5% dari 1.6s): Kertas mencapai ukuran maksimal dan bersinar emas */
+  37.5% {
+    transform: scale(1.12);
+    filter: brightness(1.5);
+    opacity: 1;
+    border-color: #E8C97A;
+    box-shadow: 0 0 40px rgba(232, 201, 122, 0.8), 0 0 60px rgba(214, 166, 160, 0.4);
+  }
+  /* Di 1.6s (100%): Kertas melebur/menyusut hilang ditelan cahaya bintang */
+  100% {
+    transform: scale(0.2);
+    filter: brightness(3) blur(8px);
+    opacity: 0;
+  }
+}
+
+/* Pengaturan Cahaya Bintang */
+@keyframes starEmerge {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0);
+  }
+  /* 0.6s (14%): Mulai menampakkan diri saat kertas terang */
+  14% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  /* 1.6s (38%): Kertas hilang, bintang mengambil alih penuh dengan cahaya magis */
+  38% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.8);
+    filter: brightness(1.5) drop-shadow(0 0 35px #FFF);
+  }
+  /* 3.2s (76%): Berdenyut membesar saat melayang pelan */
+  76% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(2);
+    filter: brightness(2) drop-shadow(0 0 55px #F3E8D8);
+  }
+  /* 4.2s (100%): Efek stretch vertikal (motion blur tipuan) saat melesat */
+  100% {
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(0.8) scaleY(3);
+    filter: brightness(3) drop-shadow(0 0 20px #FFF);
+  }
+}
+
+@keyframes fadeOutString {
+  to { opacity: 0; }
+}
+
+
+
+@keyframes starPulse {
+  0% { filter: brightness(1) drop-shadow(0 0 10px #C9A66B); }
+  100% { filter: brightness(1.5) drop-shadow(0 0 40px #FFF); }
+}
+
+/* ==========================================================
+   LETTER SECTION: THE WAX SEAL EXPERIENCE
+   ========================================================== */
+
+.letter-cinematic-bg {
+  background: radial-gradient(circle at center, #241D18 0%, #0A0807 100%);
+}
+
+/* Animasi Denyut Segel Lilin (Memanggil untuk di klik) */
+#wax-seal {
+  animation: pulseSeal 2s infinite alternate;
+}
+
+@keyframes pulseSeal {
+  0% { box-shadow: 0 0 0 rgba(214,166,160,0), 0 5px 15px rgba(0,0,0,0.5); }
+  100% { box-shadow: 0 0 25px rgba(214,166,160,0.4), 0 5px 15px rgba(0,0,0,0.5); }
+}
+
+/* ---------------------------------------------------
+   STATE 1: MEMBUKA AMPLOP (Klik Pertama)
+--------------------------------------------------- */
+#envelope-container.is-opened #envelope-flap {
+  transform: rotateX(180deg);
+  z-index: 0; /* Pindah ke belakang agar kertas bisa lewat */
+}
+
+#envelope-container.is-opened #wax-seal {
+  opacity: 0;
+  transform: translateX(-50%) scale(0.3);
+}
+
+#envelope-container.is-opened #envelope-hint {
+  opacity: 0;
+}
+
+/* Kertas ditarik sedikit keluar sebagai indikasi */
+#envelope-container.is-opened #the-letter-paper {
+  transform: translateY(-45%);
+  z-index: 25; /* Harus lebih tinggi dari lipatan depan */
+  box-shadow: 0 -10px 30px rgba(0,0,0,0.5);
+}
+
+/* ---------------------------------------------------
+   STATE 2: CAMERA FOCUS / READING MODE
+--------------------------------------------------- */
+/* Sembunyikan arsitektur amplop */
+#envelope-container.reading-mode .absolute.inset-0,
+#envelope-container.reading-mode #envelope-flap {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+/* Hilangkan limitasi container, biarkan kertas ekspansi */
+#envelope-container.reading-mode {
+  width: 100% !important;
+  height: 100% !important;
+  perspective: none;
+  cursor: default;
+}
+
+/* Transformasi Kertas menjadi Layar Penuh/Viewport Utama */
+#envelope-container.reading-mode #the-letter-paper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  transform: translateY(0);
+  border-radius: 0;
+  /* GANTI BAGIAN BACKGROUND INI */
+  background-color: #F5ECE1;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E"), linear-gradient(180deg, #FBF6EE 0%, #F5ECE1 100%);
+  box-shadow: none;
+  transition: all 1s cubic-bezier(0.25, 1, 0.3, 1);
+  scroll-behavior: smooth;
+}
+
+/* Munculkan tombol kembali */
+.show-back-btn {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+/* Konten teks yang tadinya tersembunyi kini dimunculkan perlahan */
+.hidden-content {
+  opacity: 0;
+  visibility: hidden;
+}
+
+#envelope-container.reading-mode .hidden-content {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.8s ease 0.6s; /* Jeda menunggu kertas zoom-in */
+}
+
+/* ---------------------------------------------------
+   ANIMASI TEXT REVEAL (Reading Flow)
+--------------------------------------------------- */
+.letter-reveal-text {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.letter-reveal-text.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
 }
