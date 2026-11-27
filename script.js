@@ -432,10 +432,10 @@ const IGNITE_DELAY_MS    = 700;  // jeda sebelum lilin otomatis menyala
 const RING_CIRCUMFERENCE = 169.6; // 2 * PI * r(27), harus sinkron dengan style.css
 
 const WISHES = [
-  "Semoga kamu selalu dikelilingi kebahagiaan.",
-  "Semoga semua mimpimu perlahan menjadi nyata.",
-  "Semoga kita selalu punya alasan untuk tersenyum.",
-  "Semoga hari-harimu sehangat senyummu."
+  "Semoga Isma Saskinaa selalu diberikan kemudahann, kelancaran, dan kebahagiaan.",
+  "Semoga Isma Saskinaa sukses dunia dan akhiratt.",
+  "Semoga Isma Saskinaa jadi ibu BCA PRIORITASS sama APIP DONNGG",
+  "Semoga Isma Saskinaa diberikan umur berkahh dan semua doa doa kamu dikabulkan."
 ];
 const cakeSection      = document.getElementById('section-cake');
 const cakeDimOverlay   = document.getElementById('cake-dim-overlay');
@@ -1801,7 +1801,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // ============================================================
 
 // 1. TYPING STORY INTRO
-const storyText = "Sebelum kita merayakan hari ini, mari kita putar kembali waktunya sebentar...";
+const storyText = "Waittt sayangg coba liat ini dehh...";
 const typingContainer = document.getElementById('typing-container');
 const introSection = document.getElementById('section-intro');
 const skipHint = document.getElementById('skip-hint');
