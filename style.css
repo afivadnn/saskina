@@ -1420,6 +1420,27 @@ button {
   }
 }
 
+.sb-page {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh; /* Mencegah terpotong address bar di browser HP */
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1.25rem;
+  overflow: hidden;
+}
+
+.sb-polaroid {
+  background: #FFFDF9;
+  padding: 8px 8px 22px 8px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  position: relative;
+  cursor: pointer;
+}
+
 /* ==========================================================
    LIGHTBOX
    ========================================================== */

@@ -1099,136 +1099,54 @@ const lightboxBackdrop = document.getElementById('lightbox-backdrop');
 // MEMORY EXHIBITION GALLERY LOGIC
 // ============================================================
 
-// Data 15 Foto Pameran Kenangan
 const EXHIBITION_DATA = [
   {
     id: 1,
-    src: 'foto1.jpg',
-    tag: 'EXHIBIT 01 — AWAL KISAH',
-    title: 'Awal Pertemuan',
-    desc: 'Hari di mana semuanya dimulai tanpa kita sadari.',
-    type: 'feature-hero'
+    src: 'assets/photo/foto4.jpeg',
+    tag: 'KENANGAN 01',
+    title: 'Last Dance Smecone Handball',
+    desc: 'Inii kamuu dapett juara 3 kerenn bangettt dehhh.'
   },
   {
     id: 2,
-    src: 'foto2.jpg',
-    tag: 'EXHIBIT 02 — TAWA PERTAMA',
-    title: 'Senyum yang Selalu Sama',
-    desc: 'Tawa kecilmu yang selalu berhasil menenangkan hari.',
-    type: 'portrait-single'
+    src: 'assets/photo/foto3.jpeg',
+    tag: 'KENANGAN 02 — TAWA PERTAMA',
+    title: 'Pertama Kali Fotobooth',
+    desc: 'Ini posee yangg palingg aku sukaa gemesss lucuu deh.'
   },
   {
     id: 3,
-    src: 'foto3.jpg',
-    tag: 'EXHIBIT 03 — PERJALANAN',
-    title: 'Jejak Langkah Bersama',
-    desc: 'Menyusuri jalanan biasa yang terasa istimewa bersamamu.',
-    type: 'landscape-wide'
+    src: 'assets/photo/foto2.png',
+    tag: 'KENANGAN 03 — PERJALANAN',
+    title: 'PB ke-2 di Kopken',
+    desc: 'Inii pb ke 2 kitaa di kopkenn kamuu cantikk bangettt, fotobutt pakee seragamm teruss yakkk.'
   },
   {
     id: 4,
-    src: 'foto4.jpg',
-    tag: 'EXHIBIT 04 — KEBERSAMAAN I',
-    title: 'Sore yang Tenang',
-    desc: 'Tidak perlu banyak kata, cukup ada kamu di sampingku.',
-    type: 'dual-1'
+    src: 'assets/photo/foto6.jpeg',
+    tag: 'KENANGAN 04 — KEBERSAMAAN I',
+    title: 'Kelulusan Bersama Mama',
+    desc: 'Inii foto kamu samaa mama pass kelulusann kamuu, cantikk bangettt dehh.'
   },
   {
     id: 5,
-    src: 'foto5.jpg',
-    tag: 'EXHIBIT 05 — KEBERSAMAAN II',
-    title: 'Sudut Favorit',
-    desc: 'Tempat kecil yang menyimpan ribuan cerita kita.',
-    type: 'dual-2'
+    src: 'assets/photo/foto5.jpeg',
+    tag: 'KENANGAN 05 — KEBERSAMAAN II',
+    title: 'Momen Kelulusan Kita',
+    desc: 'Iniii foto kitaa passs kelulusann hahhahahha gemushh.'
   },
   {
     id: 6,
-    src: 'foto6.jpg',
-    tag: 'EXHIBIT 06 — SEMENTARA',
-    title: 'Menatap Masa Depan',
-    desc: 'Melihat jauh ke depan dengan menggenggam tanganmu.',
-    type: 'portrait-single'
-  },
-  {
-    id: 7,
-    src: 'foto7.jpg',
-    tag: 'EXHIBIT 07 — SEDERHANA',
-    title: 'Momen Sederhana',
-    desc: 'Hal biasa yang terasa sempurna karena kamu yang melakukan.',
-    type: 'landscape-wide'
-  },
-  {
-    id: 8,
-    src: 'foto8.jpg',
-    tag: 'EXHIBIT 08 — CATATAN KECIL',
-    title: 'Cerita Tanpa Suara',
-    desc: 'Tatapan mata yang selalu mengerti tanpa perlu dijelaskan.',
-    type: 'feature-hero'
-  },
-  {
-    id: 9,
-    src: 'foto9.jpg',
-    tag: 'EXHIBIT 09 — PELUKAN HANGAT',
-    title: 'Rumah Terbaik',
-    desc: 'Di mana pun kita berada, bersamamu adalah tempat pulang.',
-    type: 'portrait-single'
-  },
-  {
-    id: 10,
-    src: 'foto10.jpg',
-    tag: 'EXHIBIT 10 — HARI ITU',
-    title: 'Hari yang Dikenang',
-    desc: 'Satu dari sekian banyak hari yang ingin kuulang kembali.',
-    type: 'landscape-wide'
-  },
-  {
-    id: 11,
-    src: 'foto11.jpg',
-    tag: 'EXHIBIT 11 — HARAPAN',
-    title: 'Doa dalam Diam',
-    desc: 'Selalu mendoakan kebahagiaanmu di setiap langkah.',
-    type: 'dual-1'
-  },
-  {
-    id: 12,
-    src: 'foto12.jpg',
-    tag: 'EXHIBIT 12 — LANGKAH BARU',
-    title: 'Tumbuh Bersama',
-    desc: 'Belajar dan makin dewasa di setiap fase kehidupan.',
-    type: 'dual-2'
-  },
-  {
-    id: 13,
-    src: 'foto13.jpg',
-    tag: 'EXHIBIT 13 — CAHAYA',
-    title: 'Binar Mata Itu',
-    desc: 'Cahaya favorit yang tidak pernah pudar.',
-    type: 'portrait-single'
-  },
-  {
-    id: 14,
-    src: 'foto14.jpg',
-    tag: 'EXHIBIT 14 — BERSAMAMU',
-    title: 'Hari-Hari Terbaik',
-    desc: 'Setiap lembar waktu yang ditulis indah oleh kehadiranmu.',
-    type: 'landscape-wide'
-  },
-  {
-    id: 15,
-    src: 'foto15.jpg',
-    tag: 'EXHIBIT 15 — UNTUK SELAMANYA',
-    title: 'Isma Saskina.',
-    desc: 'Terima kasih sudah ada, tumbuh, dan menjadi bagian terindah dalam hidupku.',
-    type: 'climax'
+    src: 'assets/photo/foto1.jpeg', // Ubah path ini jika file foto ke-6 berbeda (misal: foto7.jpeg)
+    tag: 'KENANGAN 06 — FAVORITKU',
+    title: 'Selalu Bersamamu',
+    desc: 'Setiap momen kecil sama kamu selalu jadi kenangan yang paling aku simpan.'
   }
 ];
 
-let exhibitionObserver = null;
-
 // ============================================================
-// SCRAPBOOK ENGINE (MOBILE SCROLL & DESKTOP SPREADS)
+// SCRAPBOOK ENGINE (MOBILE-FIRST & DESKTOP SPREADS - 6 FOTO)
 // ============================================================
-
 let isDesktopScrapbook = window.innerWidth >= 768;
 let currentSpreadIndex = 0;
 let totalSpreads = 0;
@@ -1239,83 +1157,94 @@ function buildScrapbook() {
   container.innerHTML = '';
   isDesktopScrapbook = window.innerWidth >= 768;
 
-  // Daftar Konten Halaman Custom
+  // 6 Halaman / Slide (1 Pembuka + 6 Foto terdistribusi rapi + 1 Penutup)
   const pages = [
-    // HALAMAN 1: Pembuka Surat
-    `<div class="sb-page-bg w-full h-full p-6 sm:p-10 flex flex-col justify-center left-page sb-page">
-      <h3 class="font-script text-3xl sm:text-4xl text-[#8C4A44] mb-6">My Dear Isma,</h3>
-      <p class="sb-handwritten text-lg sm:text-xl leading-relaxed opacity-80">
-        Buku kecil ini dibuat untuk merayakan kita. <br><br>
-        Bukan hanya tentang momen besar, tapi juga hal-hal kecil yang sering terlewat, yang justru membuat segalanya terasa sempurna. <br><br>
-        Selamat membuka lembaran cerita kita.
-      </p>
-    </div>`,
-    
-    // HALAMAN 2: Momen Pertama (Dari Data Index 0)
-    `<div class="sb-kraft-bg w-full h-full p-6 sm:p-10 flex flex-col items-center justify-center right-page sb-page">
-      <div class="sb-polaroid rotate-2 transition-transform hover:rotate-0 hover:scale-105">
-        <div class="sb-tape -top-3 left-1/2 -translate-x-1/2 rotate-[-2deg]"></div>
-        <img src="${EXHIBITION_DATA[0].src}" class="w-48 h-48 sm:w-64 sm:h-64 object-cover" alt="First Moment">
-        <p class="font-script text-xl mt-4 text-center text-[#4A3520]">${EXHIBITION_DATA[0].title}</p>
+    // HALAMAN 1: Pembuka + Foto 1
+    `<div class="sb-page-bg w-full h-full px-5 py-16 sm:p-8 flex flex-col items-center justify-center left-page sb-page">
+      <div class="text-center mb-4 max-w-xs">
+        <h3 class="font-script text-3xl text-[#8C4A44] mb-1">My Dear Isma,</h3>
+        <p class="sb-handwritten text-base sm:text-lg leading-snug opacity-85">
+          Buku kecil ini dibuat untuk merayakan 6 potongan cerita kita yang paling berharga.
+        </p>
       </div>
-      <p class="font-body text-sm mt-8 text-center text-white/90 bg-black/20 p-3 rounded-md backdrop-blur-sm shadow-md italic">
+      <div class="sb-polaroid rotate-[-2deg] w-[230px] sm:w-[250px] transition-transform active:scale-95" onclick="openScrapbookZoom('${EXHIBITION_DATA[0].src}', '${EXHIBITION_DATA[0].title}')">
+        <div class="sb-tape -top-3 left-1/2 -translate-x-1/2 rotate-[3deg]"></div>
+        <img src="${EXHIBITION_DATA[0].src}" class="w-full aspect-square object-cover" alt="${EXHIBITION_DATA[0].title}">
+        <p class="font-script text-lg mt-2.5 text-center text-[#4A3520] leading-tight">${EXHIBITION_DATA[0].title}</p>
+      </div>
+      <p class="font-body text-xs mt-4 text-center text-[#5A473D] max-w-[260px] italic">
         "${EXHIBITION_DATA[0].desc}"
       </p>
-    </div>`,
-    
-    // HALAMAN 3: Foto Favorit (Index 1 & 2)
-    `<div class="sb-page-bg w-full h-full p-6 flex flex-col items-center justify-center left-page sb-page">
-       <div class="relative w-full max-w-[300px] h-[400px]">
-         <div class="absolute top-0 left-0 sb-polaroid -rotate-3 z-10 scale-90">
-            <div class="sb-tape -top-2 left-4 rotate-[15deg] w-12"></div>
-            <img src="${EXHIBITION_DATA[1].src}" class="w-32 h-32 object-cover">
-         </div>
-         <div class="absolute bottom-10 right-0 sb-polaroid rotate-6 z-20 scale-95 shadow-xl">
-            <div class="sb-tape -top-2 right-4 rotate-[-10deg] w-12"></div>
-            <img src="${EXHIBITION_DATA[2].src}" class="w-40 h-40 object-cover">
-         </div>
-         <!-- Bunga hiasan SVG murni -->
-         <svg class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 opacity-30 text-[#D6A6A0]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12 2 10 7 6 7C2 7 2 12 2 12C2 12 7 14 7 18C7 22 12 22 12 22C12 22 14 17 18 17C22 17 22 12 22 12C22 12 17 10 17 6C17 2 12 2 12 2Z"/></svg>
-       </div>
+      <span class="sm:hidden mt-4 text-[10px] tracking-widest uppercase text-[#8C4A44]/60 animate-bounce">↓ Geser ke bawah ↓</span>
     </div>`,
 
-    // HALAMAN 4: Things I Like About You
-    `<div class="sb-kraft-bg w-full h-full p-6 sm:p-10 flex flex-col items-center justify-center right-page sb-page">
-      <h3 class="font-display text-2xl sm:text-3xl text-white font-bold mb-6 tracking-wide drop-shadow-md">Things I Like About You</h3>
-      <div class="flex flex-col gap-4 w-full max-w-[250px]">
-        <div class="sb-sticky-note rotate-[-2deg]">♥ Cara kamu tersenyum saat menatapku</div>
-        <div class="sb-sticky-note rotate-[3deg] ml-4 bg-[#F2C4C4]">♥ Perhatian kecil yang selalu kamu lakukan</div>
-        <div class="sb-sticky-note rotate-[-1deg] mr-4 bg-[#CDE0C4]">♥ Bagaimana hadirmu selalu menenangkan</div>
+    // HALAMAN 2: Foto 2 & Foto 3 (Kolase Mobile-Friendly)
+    `<div class="sb-kraft-bg w-full h-full px-5 py-14 sm:p-8 flex flex-col items-center justify-center right-page sb-page gap-4">
+      <div class="w-full max-w-[310px] flex flex-col gap-4">
+        <!-- Foto 2 -->
+        <div class="flex items-center gap-3 bg-[#FFFDF9]/95 p-2.5 rounded-sm shadow-lg -rotate-1" onclick="openScrapbookZoom('${EXHIBITION_DATA[1].src}', '${EXHIBITION_DATA[1].title}')">
+          <img src="${EXHIBITION_DATA[1].src}" class="w-24 h-28 sm:w-28 sm:h-32 object-cover shrink-0 rounded-[2px]" alt="${EXHIBITION_DATA[1].title}">
+          <div class="text-left">
+            <span class="text-[9px] font-bold tracking-widest text-[#A66E68] uppercase">${EXHIBITION_DATA[1].tag}</span>
+            <h4 class="font-display font-bold text-base text-[#4A3520] leading-tight mt-0.5">${EXHIBITION_DATA[1].title}</h4>
+            <p class="font-script text-sm text-[#5A473D] mt-1 leading-tight">${EXHIBITION_DATA[1].desc}</p>
+          </div>
+        </div>
+
+        <!-- Foto 3 -->
+        <div class="flex flex-row-reverse items-center gap-3 bg-[#FFFDF9]/95 p-2.5 rounded-sm shadow-lg rotate-1" onclick="openScrapbookZoom('${EXHIBITION_DATA[2].src}', '${EXHIBITION_DATA[2].title}')">
+          <img src="${EXHIBITION_DATA[2].src}" class="w-24 h-28 sm:w-28 sm:h-32 object-cover shrink-0 rounded-[2px]" alt="${EXHIBITION_DATA[2].title}">
+          <div class="text-right">
+            <span class="text-[9px] font-bold tracking-widest text-[#A66E68] uppercase">${EXHIBITION_DATA[2].tag}</span>
+            <h4 class="font-display font-bold text-base text-[#4A3520] leading-tight mt-0.5">${EXHIBITION_DATA[2].title}</h4>
+            <p class="font-script text-sm text-[#5A473D] mt-1 leading-tight">${EXHIBITION_DATA[2].desc}</p>
+          </div>
+        </div>
       </div>
     </div>`,
 
-    // HALAMAN 5: Lagu Kita
-    `<div class="sb-page-bg w-full h-full p-6 sm:p-10 flex flex-col items-center justify-center left-page sb-page">
-      <div class="w-48 h-48 sm:w-56 sm:h-56 rounded-full bg-black shadow-2xl p-2 animate-[spin_10s_linear_infinite] mb-6 border-4 border-gray-800">
-        <img src="${EXHIBITION_DATA[3].src}" class="w-full h-full rounded-full object-cover opacity-80 mix-blend-screen" alt="Vinyl Cover">
+    // HALAMAN 3: Foto 4 & Foto 5 (Momen Kelulusan)
+    `<div class="sb-page-bg w-full h-full px-5 py-14 sm:p-8 flex flex-col items-center justify-center left-page sb-page">
+      <h3 class="font-display text-xl sm:text-2xl text-[#8C4A44] font-bold mb-4 tracking-wide">Momen Spesial Kita</h3>
+      <div class="grid grid-cols-2 gap-3 w-full max-w-[330px]">
+        <!-- Foto 4 -->
+        <div class="sb-polaroid -rotate-2 !pb-4" onclick="openScrapbookZoom('${EXHIBITION_DATA[3].src}', '${EXHIBITION_DATA[3].title}')">
+          <div class="sb-tape -top-2.5 left-1/2 -translate-x-1/2 w-12 rotate-[-4deg]"></div>
+          <img src="${EXHIBITION_DATA[3].src}" class="w-full aspect-[3/4] object-cover" alt="${EXHIBITION_DATA[3].title}">
+          <p class="font-script text-sm mt-2 text-center text-[#4A3520] leading-tight">${EXHIBITION_DATA[3].title}</p>
+        </div>
+
+        <!-- Foto 5 -->
+        <div class="sb-polaroid rotate-2 mt-4 !pb-4" onclick="openScrapbookZoom('${EXHIBITION_DATA[4].src}', '${EXHIBITION_DATA[4].title}')">
+          <div class="sb-tape -top-2.5 left-1/2 -translate-x-1/2 w-12 rotate-[5deg]"></div>
+          <img src="${EXHIBITION_DATA[4].src}" class="w-full aspect-[3/4] object-cover" alt="${EXHIBITION_DATA[4].title}">
+          <p class="font-script text-sm mt-2 text-center text-[#4A3520] leading-tight">${EXHIBITION_DATA[4].title}</p>
+        </div>
       </div>
-      <h4 class="font-display text-2xl font-bold text-[#4A3520]">Perfect</h4>
-      <p class="font-body text-sm text-[#8C4A44] tracking-widest uppercase mb-6">Ed Sheeran</p>
-      
-      <button class="px-6 py-2 bg-[#A66E68] text-white rounded-full font-body text-sm tracking-wide shadow-lg hover:scale-105 active:scale-95 transition-transform flex items-center gap-2">
-        <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current"><path d="M8 5v14l11-7z"/></svg> Putar Lagu Kita
-      </button>
+      <p class="font-body text-xs text-center text-[#5A473D] mt-5 max-w-[290px] italic">
+        "${EXHIBITION_DATA[3].desc} &amp; ${EXHIBITION_DATA[4].desc}"
+      </p>
     </div>`,
 
-    // HALAMAN 6: Penutup (Surat Link)
-    `<div class="sb-page-bg w-full h-full p-6 sm:p-10 flex flex-col items-center justify-center right-page sb-page text-center relative">
-      <svg class="w-24 h-24 text-[#D6A6A0] mb-6 drop-shadow-md" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-      <h3 class="font-script text-4xl text-[#4A3520] mb-2">Kamu & Aku</h3>
-      <p class="font-body italic text-sm text-[#4A3520]/70 mb-10 max-w-xs">"Terima kasih sudah menjadi bagian terindah dalam hidupku."</p>
-      
-      <button id="scrapbook-letter-btn" class="px-8 py-3 bg-gradient-to-r from-[#D6A6A0] to-[#C9A66B] text-[#241D18] rounded-full font-body font-bold text-sm tracking-widest uppercase shadow-[0_8px_20px_rgba(214,166,160,0.4)] hover:scale-105 active:scale-95 transition-all">
+    // HALAMAN 4: Foto 6 (Penutup + Tombol Lanjut ke Surat — Tanpa Audio/Sound)
+    `<div class="sb-kraft-bg w-full h-full px-5 py-14 sm:p-8 flex flex-col items-center justify-center right-page sb-page text-center">
+      <div class="sb-polaroid rotate-1 w-[220px] sm:w-[240px] mb-5" onclick="openScrapbookZoom('${EXHIBITION_DATA[5].src}', '${EXHIBITION_DATA[5].title}')">
+        <div class="sb-tape -top-3 left-1/2 -translate-x-1/2 rotate-[-2deg]"></div>
+        <img src="${EXHIBITION_DATA[5].src}" class="w-full aspect-square object-cover" alt="${EXHIBITION_DATA[5].title}">
+        <p class="font-script text-lg mt-2 text-center text-[#4A3520]">${EXHIBITION_DATA[5].title}</p>
+      </div>
+
+      <p class="font-body text-xs sm:text-sm text-white/95 bg-black/25 px-4 py-2.5 rounded-lg backdrop-blur-sm max-w-[290px] mb-6 italic">
+        "${EXHIBITION_DATA[5].desc}"
+      </p>
+
+      <button id="scrapbook-letter-btn" class="px-7 py-3 bg-[#FAF4EA] text-[#4A3520] border-2 border-[#C9A66B] rounded-full font-body font-extrabold text-xs sm:text-sm tracking-widest uppercase shadow-[0_8px_20px_rgba(0,0,0,0.3)] active:scale-95 transition-all">
         Lanjut ke Surat ❤️
       </button>
     </div>`
   ];
 
   if (isDesktopScrapbook) {
-    // Mode Desktop: Bungkus tiap 2 halaman menjadi 1 Spread (Kiri & Kanan)
     for (let i = 0; i < pages.length; i += 2) {
       const spread = document.createElement('div');
       spread.className = `sb-spread ${i === 0 ? 'active' : 'next'}`;
@@ -1329,7 +1258,6 @@ function buildScrapbook() {
     totalSpreads = Math.ceil(pages.length / 2);
     updateDesktopNavigation();
   } else {
-    // Mode Mobile: Tumpuk Vertikal untuk Scroll Snap
     pages.forEach(pageHTML => {
       container.insertAdjacentHTML('beforeend', pageHTML);
     });
@@ -1349,6 +1277,17 @@ function buildScrapbook() {
   }, 100);
 }
 
+
+window.openScrapbookZoom = function(src, caption) {
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lightbox-img');
+  const lbCap = document.getElementById('lightbox-caption');
+  if (lb && lbImg) {
+    lbImg.src = src;
+    if (lbCap) lbCap.textContent = caption || '';
+    lb.classList.remove('hidden-section');
+  }
+};
 // --------------------------------------------------
 // INTERAKSI COVER & NAVIGASI
 // --------------------------------------------------
