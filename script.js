@@ -1922,3 +1922,10 @@ btnBukaBunga.addEventListener('click', () => {
     }, 1000);
   });
 });
+
+document.getElementById('lightbox-close')?.addEventListener('click', () => {
+  document.getElementById('lightbox').classList.add('hidden-section');
+});
+document.getElementById('lightbox-backdrop')?.addEventListener('click', () => {
+  document.getElementById('lightbox').classList.add('hidden-section');
+});
